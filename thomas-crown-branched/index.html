@@ -42,10 +42,13 @@
   #cta { display: inline-block; background: var(--gold); color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: .1em;
          font-size: 2.7vmin; padding: 2.2vmin 5.6vmin; border-radius: 99px; }
   #end small { color: rgba(250,245,232,.75); font-size: 2.1vmin; letter-spacing: .06em; }
-  #replay { position: absolute; top: 2.2%; right: 15%; z-index: 6; background: rgba(10,10,10,.45); color: var(--ivory); border: 1px solid rgba(250,245,232,.35);
-            border-radius: 99px; font-size: max(10px, 2vmin); padding: .9vmin 2.2vmin; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 300ms; }
-  #replay.on { opacity: 1; pointer-events: auto; }
-  #snd { position: absolute; top: 2.2%; right: 3%; z-index: 6; display: flex; align-items: center; gap: 1.4vmin; padding: 1.2vmin 2.2vmin; border-radius: 99px;
+  #topbar { position: absolute; top: 2.2%; right: 3%; z-index: 6; display: flex; align-items: center; gap: 1.6vmin; }
+  #replay { display: none; align-items: center; gap: 1.2vmin; padding: 1.2vmin 2.2vmin; border-radius: 99px; background: rgba(10,10,10,.45); color: var(--ivory);
+            border: 1px solid rgba(217,181,108,.7); font: 600 2.2vmin/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: .12em; cursor: pointer;
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  #replay svg { width: 3vmin; height: 3vmin; }
+  #replay.on { display: flex; }
+  #snd { display: flex; align-items: center; gap: 1.4vmin; padding: 1.2vmin 2.2vmin; border-radius: 99px;
          background: rgba(10,10,10,.45); color: var(--ivory); border: 1px solid rgba(217,181,108,.7); font: 600 2.2vmin/1 "Helvetica Neue", Arial, sans-serif;
          letter-spacing: .12em; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   #snd svg { width: 3vmin; height: 3vmin; }
@@ -108,8 +111,10 @@
     <small>Only in theaters and IMAX · March 5</small>
   </div>
 
-  <button id="replay" aria-label="Replay">↺ Replay</button>
+  <div id="topbar">
+  <button id="replay" aria-label="Replay from the first choice"><svg viewBox="0 0 24 24" fill="none" stroke="#d9b56c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>REPLAY</span></button>
   <button id="snd" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#d9b56c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><g class="off-i"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g><g class="on-i"><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></g></svg><span class="lbl">SOUND</span></button>
+  </div>
   <div id="start">TAP TO PLAY</div>
 </div>
 
@@ -221,11 +226,12 @@ async function go(id) {
   ["c1", "c2"].forEach(c => $(c).classList.remove("on"));
   $("end").classList.remove("on"); clearTimeout(endTimer);
   $("dim").classList.toggle("on", !!n.choices);
+  $("replay").classList.toggle("on", id === "loop2" || !!n.end);
   if (n.choices) { $(n.choices).classList.add("on"); n.next.forEach(preload); }
   if (n.then) preload(n.then);
   if (n.end) {
     $("endTitle").textContent = n.end.t; $("endSub").textContent = n.end.s;
-    endTimer = setTimeout(() => { $("dim").classList.add("on"); $("end").classList.add("on"); $("replay").classList.add("on"); }, 2600);
+    endTimer = setTimeout(() => { $("dim").classList.add("on"); $("end").classList.add("on"); }, 2600);
     v.loop = false;                                   // endings hold on their last frame under the card
   }
   if (n.then) {                                       // chain once, just before the clip ends
@@ -241,7 +247,7 @@ document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () =>
   b.classList.add("tapped"); setTimeout(() => b.classList.remove("tapped"), 400);
   go(b.dataset.next);
 }));
-$("replay").addEventListener("click", () => { $("replay").classList.remove("on"); Title.reset(); go("drive"); });
+$("replay").addEventListener("click", e => { e.stopPropagation(); go("loop1"); });
 $("start").addEventListener("click", () => { $("start").style.display = "none"; go(node || "drive"); });
 Promise.all([preload("drive"), Promise.race([Promise.all([document.fonts.load('600 10vmin "Playfair Display"'), document.fonts.load('700 10vmin "Playfair Display"')]), new Promise(r => setTimeout(r, 1500))])]).then(() => go("drive")).catch(() => {});
 </script>
