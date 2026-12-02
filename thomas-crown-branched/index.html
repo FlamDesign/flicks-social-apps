@@ -11,7 +11,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: #000; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: "Helvetica Neue", Arial, sans-serif; }
-  #ad { position: relative; width: min(100vw, 100vh); height: min(100vw, 100vh); background: #000; overflow: hidden; user-select: none; }
+  #ad { position: relative; width: min(100vw, 100vh); height: min(100vw, 100vh); background: #000 url("poster.jpg") center / cover no-repeat; overflow: hidden; user-select: none; }
   video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 160ms linear; pointer-events: none; }
   video.on { opacity: 1; }
   .layer { position: absolute; inset: 0; pointer-events: none; }
@@ -134,6 +134,7 @@ let cur = 0, node = null, busy = false, endTimer = null;
 const cache = {};
 function preload(id) {
   if (cache[id]) return cache[id];
+  if (id === "drive") return (cache[id] = Promise.resolve(NODES[id].src));   // first clip streams: picture in ~1 s, no full download first
   cache[id] = fetch(NODES[id].src).then(r => r.blob()).then(b => URL.createObjectURL(b)).catch(() => NODES[id].src);
   return cache[id];
 }
@@ -184,8 +185,7 @@ const Score = (() => {
   }
   function mute() { if (ctx && started) { started = false; ctx.suspend(); $("snd").classList.remove("live"); } }
   function toggle() { if (ctx && ctx.state === "suspended" && g.full) { ctx.resume(); started = true; $("snd").classList.add("live"); apply(last, false); } else if (started) mute(); else start(); }
-  load();
-  return { cue(id) { last = id; apply(id, true); }, start, toggle };
+  return { warm: load, cue(id) { last = id; apply(id, true); }, start, toggle };
 })();
 $("snd").addEventListener("click", e => { e.stopPropagation(); Score.toggle(); });
 document.addEventListener("pointerdown", e => { if (!e.target.closest("#snd")) Score.start(); }, { once: true, capture: true });
@@ -204,6 +204,7 @@ const Title = (() => {
   requestAnimationFrame(tick);
   return { reset };
 })();
+setTimeout(() => Score.warm(), 3000);
 let seq = 0;
 async function go(id) {
   const my = ++seq;                                   // only the latest call may swap videos
@@ -242,7 +243,7 @@ document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () =>
 }));
 $("replay").addEventListener("click", () => { $("replay").classList.remove("on"); Title.reset(); go("drive"); });
 $("start").addEventListener("click", () => { $("start").style.display = "none"; go(node || "drive"); });
-Promise.all([preload("drive"), preload("intro"), document.fonts.load('600 10vmin "Playfair Display"'), document.fonts.load('700 10vmin "Playfair Display"')]).then(() => go("drive")).catch(() => {});
+Promise.all([preload("drive"), Promise.race([Promise.all([document.fonts.load('600 10vmin "Playfair Display"'), document.fonts.load('700 10vmin "Playfair Display"')]), new Promise(r => setTimeout(r, 1500))])]).then(() => go("drive")).catch(() => {});
 </script>
 </body>
 </html>
