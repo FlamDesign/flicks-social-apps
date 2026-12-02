@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shantea シャンティ | 今夜のごはんは？ (970×250)</title>
+<link rel="preload" href="shantea_bb.mp4" as="video" type="video/mp4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#efc4b8;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;
+    font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+  /* 970:250 frame, fitted to the viewport */
+  .flick{position:relative;width:min(100vw,388vh);width:min(100vw,388dvh);aspect-ratio:970/250;overflow:hidden;container-type:size;
+    background:#f2d2c8 url(poster.jpg) center/cover no-repeat;user-select:none;-webkit-user-select:none}
+  .strip{position:absolute;left:0;top:0;width:100%;height:300%;object-fit:fill;display:block;transform:translateY(0);pointer-events:none}
+  .flick[data-v="1"] .strip{transform:translateY(-33.3333%)}
+  .flick[data-v="2"] .strip{transform:translateY(-66.6667%)}
+
+  .logo{position:absolute;left:2.25cqw;top:40.5cqh;width:19.9cqw;height:auto;filter:drop-shadow(0 .2cqh .8cqh rgba(150,60,40,.15))}
+  .headline{position:absolute;left:85.2cqw;top:28.3cqh;transform:translate(-50%,-50%);white-space:nowrap;
+    color:rgba(255,255,255,.92);font-weight:400;font-size:7.2cqh;letter-spacing:.02em;text-shadow:0 .3cqh 1.2cqh rgba(160,70,50,.18)}
+  .choices{position:absolute;left:85.2cqw;top:54cqh;transform:translate(-50%,-50%);display:flex;gap:6.5cqh}
+  .choice{width:26cqh;height:26cqh;border-radius:50%;border:0;padding:0;background:none;cursor:pointer;outline:none;position:relative;
+    box-shadow:0 .8cqh 2cqh rgba(140,50,35,.22);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+  .choice img{width:100%;height:100%;border-radius:50%;display:block;pointer-events:none}
+  .choice::after{content:"";position:absolute;inset:-1.4cqh;border-radius:50%;border:.9cqh solid rgba(255,255,255,0);transition:border-color .25s}
+  .choice[aria-pressed="true"]{transform:scale(1.06)}
+  .choice[aria-pressed="true"]::after{border-color:rgba(255,255,255,.95)}
+  .choice:active{transform:scale(.94)}
+  .hint .choice{animation:nudge 1.6s ease-in-out 2}
+  .hint .choice:nth-child(2){animation-delay:.15s}
+  .hint .choice:nth-child(3){animation-delay:.3s}
+  @keyframes nudge{0%,60%,100%{translate:0 0}30%{translate:0 -2.2cqh}}
+  .cta{position:absolute;left:85.2cqw;top:80.5cqh;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+    width:7.45cqw;height:10cqh;border:.35cqh solid rgba(255,255,255,.95);border-radius:5cqh;color:#fff;text-decoration:none;
+    font-size:4.3cqh;font-weight:400;letter-spacing:.04em;white-space:nowrap;background:rgba(255,255,255,.08)}
+  .cta:active{background:rgba(255,255,255,.3)}
+  .footer img{position:absolute;left:2.35cqw;top:93.2cqh;transform:translateY(-50%);height:5cqh;width:auto}
+  .footer span{position:absolute;top:93.2cqh;transform:translateY(-50%);color:rgba(110,96,92,.92);font-size:3.3cqh;white-space:nowrap}
+  .footer .f1{left:4.35cqw}.footer .f2{left:18.8cqw}
+  .sound{position:absolute;top:4cqh;right:1.2cqw;width:9cqh;height:9cqh;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .sound svg{width:5cqh;height:5cqh;fill:#fff}
+  .sound .on{display:none}.flick.unmuted .sound .on{display:block}.flick.unmuted .sound .off{display:none}
+</style>
+</head>
+<body>
+<div class="flick hint" id="flick" data-v="0">
+  <video class="strip" id="vid" src="shantea_bb.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+  <img class="logo" src="logo.png" alt="Shantea シャンティ">
+  <h1 class="headline">今夜のごはんは？</h1>
+  <button class="sound" id="sound" aria-label="サウンド">
+    <svg class="off" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4L16.6 12z"/></svg>
+    <svg class="on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+  </button>
+  <div class="choices" role="group" aria-label="今夜のごはん">
+    <button class="choice" data-v="0" aria-pressed="true" aria-label="チーズ"><img src="cheese.webp" alt=""></button>
+    <button class="choice" data-v="1" aria-pressed="false" aria-label="月餅"><img src="mooncake.webp" alt=""></button>
+    <button class="choice" data-v="2" aria-pressed="false" aria-label="餃子"><img src="gyoza.webp" alt=""></button>
+  </div>
+  <a class="cta" href="https://www.asahisuperdry.com/en-gb/our-beer/" target="_blank" rel="noopener">詳しく見る</a>
+  <div class="footer">
+    <img src="recycle.png" alt="">
+    <span class="f1">(炭酸飲料（ノンアルコール）).</span>
+    <span class="f2">アサヒビール株式会社</span>
+  </div>
+</div>
+<script>
+(function(){
+  var flick=document.getElementById('flick'), vid=document.getElementById('vid'),
+      sound=document.getElementById('sound'), btns=flick.querySelectorAll('.choice'), touched=false;
+  function play(){ var p=vid.play(); if(p&&p.catch) p.catch(function(){}); }
+  function setSound(on){ vid.muted=!on; flick.classList.toggle('unmuted',on); play(); }
+  function firstTouch(){ if(touched) return; touched=true; flick.classList.remove('hint'); setSound(true); }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      firstTouch();
+      flick.setAttribute('data-v',b.getAttribute('data-v'));
+      btns.forEach(function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); });
+    });
+  });
+  sound.addEventListener('click',function(e){ e.stopPropagation(); touched=true; flick.classList.remove('hint'); setSound(vid.muted); });
+  flick.addEventListener('click',function(e){ if(e.target.closest('.cta')) return; firstTouch(); });
+  vid.addEventListener('playing',function(){ flick.style.backgroundImage='none'; });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) play(); });
+  play();
+})();
+</script>
+</body>
+</html>
