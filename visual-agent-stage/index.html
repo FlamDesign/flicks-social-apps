@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stage</title>
+<meta name="author" content="Flam" />
+<meta name="description" content="A quiet, dark stage for one live conversation." />
+<meta property="og:title" content="Stage" />
+<meta property="og:description" content="A quiet, dark stage for one live conversation." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+/* ----------------------------------------------------------------
+ * Stage tokens
+ * ---------------------------------------------------------------- */
+:root {
+  --stage-base: oklch(0.14 0.012 150);
+  --stage-rune: oklch(0.9 0.17 152);
+  --stage-frame-shadow: 0 40px 120px -20px oklch(0 0 0 / 0.85), 0 0 0 1px oklch(0.9 0.17 152 / 0.06);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body { background: var(--stage-base); overflow: hidden; }
+
+main { position: relative; height: 100dvh; width: 100%; overflow: hidden; background: var(--stage-base); }
+
+#smoke { position: fixed; inset: 0; height: 100%; width: 100%; background: var(--stage-base); }
+
+#runes { pointer-events: none; position: fixed; inset: 0; overflow: hidden; }
+
+.centre { position: relative; z-index: 10; display: flex; height: 100%; align-items: center; justify-content: center; padding: 0 16px; }
+
+.window {
+  position: relative;
+  width: 100%;
+  max-width: 820px;
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 16 / 10;
+  max-height: calc(100dvh - 32px);
+  box-shadow: var(--stage-frame-shadow);
+  background: var(--stage-base);
+}
+.window iframe { display: block; height: 100%; width: 100%; border: 0; }
+
+/* ----------------------------------------------------------------
+ * Runes — glowing invented glyphs drifting through the fog
+ * ---------------------------------------------------------------- */
+@keyframes rune-float {
+  0% { opacity: 0; transform: translateY(0) rotate(var(--r)) scale(0.95); }
+  50% { opacity: var(--o); transform: translateY(calc(var(--rise) * 0.5)) rotate(calc(var(--r) + var(--spin) * 0.5)) scale(1.05); }
+  100% { opacity: 0; transform: translateY(var(--rise)) rotate(calc(var(--r) + var(--spin))) scale(0.95); }
+}
+@keyframes rune-sway {
+  from { transform: translateX(calc(var(--sway) * -1)); }
+  to { transform: translateX(var(--sway)); }
+}
+.rune-sway { position: absolute; animation: rune-sway var(--sd) ease-in-out var(--sdelay) infinite alternate; will-change: transform; }
+.rune {
+  display: block;
+  animation: rune-float var(--d) ease-in-out var(--delay) infinite;
+  opacity: 0;
+  will-change: opacity, transform;
+  filter: drop-shadow(0 0 2.5px var(--stage-rune)) drop-shadow(0 0 12px var(--stage-rune));
+}
+
+/* ----------------------------------------------------------------
+ * Hood shadow — tune the whole thing from these tokens
+ * ---------------------------------------------------------------- */
+:root {
+  --hood-ink: 4 8 5;
+  --hood-cutoff: 55%;
+  --hood-top: 0.88;
+  --hood-brow: 0.55;
+  --hood-eye: 0.12;
+  --hood-hollow: 0.45;
+  --hood-side: 0.30;
+  --hood-rim: 6%;
+}
+.hood-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to bottom,
+      color-mix(in oklab, var(--stage-rune) var(--hood-rim), transparent) 0%,
+      transparent 7%),
+    linear-gradient(to bottom,
+      rgb(var(--hood-ink) / var(--hood-top)) 0%,
+      rgb(var(--hood-ink) / var(--hood-brow)) 22%,
+      rgb(var(--hood-ink) / var(--hood-eye)) 38%,
+      transparent 50%),
+    radial-gradient(80% 46% at 50% 0%,
+      rgb(var(--hood-ink) / var(--hood-hollow)) 0%,
+      transparent 74%),
+    linear-gradient(to right,
+      rgb(var(--hood-ink) / var(--hood-side)) 0%,
+      transparent 17%),
+    linear-gradient(to left,
+      rgb(var(--hood-ink) / var(--hood-side)) 0%,
+      transparent 17%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent var(--hood-cutoff));
+  mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent var(--hood-cutoff));
+}
+
+/* ----------------------------------------------------------------
+ * Motion cycles
+ * ---------------------------------------------------------------- */
+:root {
+  --veil-hood-d: 24s;
+  --veil-top-d: 32s;
+  --veil-dark-d: 19s;
+  --veil-pool-d: 23s;
+  --veil-light-d: 11s;
+  --veil-light-drift-d: 28s;
+  --veil-mist-bed-d: 34s;
+}
+.hood-shadow::before {
+  content: "";
+  position: absolute;
+  inset: -12% -16% -34%;
+  background:
+    radial-gradient(58% 30% at 50% 4%, rgb(var(--hood-ink) / 0.30) 0%, transparent 72%),
+    radial-gradient(30% 24% at 24% 12%, rgb(var(--hood-ink) / 0.18) 0%, transparent 72%),
+    radial-gradient(34% 26% at 76% 14%, rgb(var(--hood-ink) / 0.16) 0%, transparent 72%);
+  animation: veil-drift var(--veil-hood-d) ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.hood-shadow::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 56%;
+  background: linear-gradient(to bottom,
+    rgb(var(--hood-ink) / 0.34) 0%,
+    rgb(var(--hood-ink) / 0.12) 42%,
+    transparent 100%);
+  animation: veil-breathe var(--veil-top-d) ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes veil-drift {
+  0%   { transform: translate3d(-4.5%, -0.9%, 0) scale(1); opacity: 0.6; }
+  50%  { transform: translate3d(2.5%, 1.2%, 0) scale(1.09); opacity: 1; }
+  100% { transform: translate3d(4.5%, -0.5%, 0) scale(1.02); opacity: 0.7; }
+}
+@keyframes veil-breathe {
+  from { opacity: 0.45; }
+  to   { opacity: 1; }
+}
+@keyframes pool-drift {
+  0%   { transform: translate3d(-6%, 2.2%, 0) scale(1.02); opacity: 0.5; }
+  50%  { transform: translate3d(4%, -1.6%, 0) scale(1.12); opacity: 1; }
+  100% { transform: translate3d(6%, 0.9%, 0) scale(1.04); opacity: 0.6; }
+}
+@keyframes light-breathe {
+  0%   { opacity: 0.7; }
+  34%  { opacity: 1; }
+  62%  { opacity: 0.8; }
+  100% { opacity: 0.7; }
+}
+@keyframes light-drift {
+  from { transform: translate3d(-3%, 0, 0) scale(1); }
+  to   { transform: translate3d(3%, 1.2%, 0) scale(1.1); }
+}
+@keyframes mist-bed {
+  0%   { transform: translate3d(-2.6%, 1.4%, 0) scale(1.02); }
+  50%  { transform: translate3d(2%, -1.1%, 0) scale(1.08); }
+  100% { transform: translate3d(3%, 0.8%, 0) scale(1.03); }
+}
+
+/* ----------------------------------------------------------------
+ * Persona darkness + top light
+ * ---------------------------------------------------------------- */
+:root {
+  --dark-strength: 0.75;
+  --dark-pool: 0.12;
+  --toplight-color: 214 255 226;
+  --toplight-strength: 0.22;
+}
+.persona-dark, .persona-toplight { position: absolute; inset: 0; pointer-events: none; }
+.persona-dark {
+  background:
+    radial-gradient(ellipse 22% 34% at 50% 26%, rgb(4 8 5 / var(--dark-pool)) 0%, rgb(4 8 5 / var(--dark-strength)) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgb(0 0 0 / 0.6) 86%, rgb(0 0 0 / 0.55) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgb(0 0 0 / 0.6) 86%, rgb(0 0 0 / 0.55) 100%);
+  animation: veil-breathe var(--veil-dark-d) ease-in-out infinite alternate;
+  will-change: opacity;
+}
+.persona-dark::before {
+  content: "";
+  position: absolute;
+  inset: -18% -22% -26%;
+  background:
+    radial-gradient(46% 40% at 34% 62%, rgb(4 8 5 / 0.34) 0%, transparent 72%),
+    radial-gradient(50% 44% at 70% 76%, rgb(4 8 5 / 0.28) 0%, transparent 72%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 42%, #000 64%);
+  mask-image: linear-gradient(to bottom, transparent 0%, transparent 42%, #000 64%);
+  animation: pool-drift var(--veil-pool-d) ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.persona-toplight {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 14% 26% at 50% 4%, rgb(var(--toplight-color) / var(--toplight-strength)) 0%, transparent 100%),
+    radial-gradient(ellipse 30% 12% at 50% 0%, rgb(var(--toplight-color) / calc(var(--toplight-strength) * 0.6)) 0%, transparent 100%);
+  animation: light-breathe var(--veil-light-d) ease-in-out infinite;
+  will-change: opacity;
+}
+.persona-toplight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 20% 30% at 44% 6%, rgb(var(--toplight-color) / calc(var(--toplight-strength) * 0.5)) 0%, transparent 100%);
+  animation: light-drift var(--veil-light-drift-d) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* ----------------------------------------------------------------
+ * Lower-face mist
+ * ---------------------------------------------------------------- */
+:root {
+  --mist-ink: 6 16 10;
+  --mist-core: 0.72;
+  --mist-armour: 0.62;
+  --mist-top: 41%;
+}
+.persona-mist { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.persona-mist::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 30% 26% at 50% 62%, rgb(var(--mist-ink) / var(--mist-core)) 0%, rgb(var(--mist-ink) / calc(var(--mist-core) * 0.75)) 55%, transparent 100%),
+    linear-gradient(to bottom, transparent var(--mist-top), rgb(var(--mist-ink) / 0.58) 54%, rgb(var(--mist-ink) / var(--mist-armour)) 70%, rgb(var(--mist-ink) / calc(var(--mist-armour) * 0.8)) 100%);
+  animation: mist-bed var(--veil-mist-bed-d) ease-in-out infinite alternate;
+  will-change: transform;
+}
+.persona-mist span {
+  position: absolute; left: -20%; right: -20%; top: 38%; height: 50%;
+  border-radius: 50%; filter: blur(34px);
+  background:
+    radial-gradient(ellipse 30% 40% at 35% 50%, rgb(var(--mist-ink) / 0.28), transparent 70%),
+    radial-gradient(ellipse 28% 36% at 68% 45%, rgb(18 40 26 / 0.35), transparent 70%);
+  animation: mist-drift 25s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.persona-mist span + span {
+  top: 46%; animation-duration: 36s; animation-direction: alternate-reverse; animation-delay: -13s; opacity: 0.8;
+  background:
+    radial-gradient(ellipse 34% 42% at 60% 50%, rgb(var(--mist-ink) / 0.36), transparent 70%),
+    radial-gradient(ellipse 24% 30% at 30% 40%, rgb(22 48 30 / 0.25), transparent 70%);
+}
+.persona-mist span:nth-child(3) {
+  top: 34%; height: 44%;
+  animation: mist-face-drift 29s ease-in-out -18s infinite alternate;
+  opacity: 0.55;
+  filter: blur(44px);
+  background:
+    radial-gradient(ellipse 26% 34% at 46% 52%, rgb(var(--mist-ink) / 0.28), transparent 70%),
+    radial-gradient(ellipse 20% 26% at 74% 60%, rgb(16 36 24 / 0.3), transparent 70%);
+}
+@keyframes mist-drift {
+  from { transform: translate3d(-12%, 3.5%, 0) scale(1); }
+  to   { transform: translate3d(12%, -5%, 0) scale(1.14); }
+}
+@keyframes mist-face-drift {
+  from { transform: translate3d(-16%, 4%, 0) scale(1.02); }
+  to   { transform: translate3d(16%, -5%, 0) scale(1.16); }
+}
+
+/* ----------------------------------------------------------------
+ * Control clear zone — keeps the embed's own buttons readable
+ * ---------------------------------------------------------------- */
+:root {
+  --ui-hole-x: 50%;
+  --ui-hole-y: 100%;
+  --ui-hole-w: 46%;
+  --ui-hole-h: 27%;
+  --ui-hole-core: 52%;
+  --ui-lift: 0.10;
+}
+.persona-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse var(--ui-hole-w) var(--ui-hole-h) at var(--ui-hole-x) var(--ui-hole-y),
+    transparent 0%, transparent var(--ui-hole-core), #000 100%);
+  mask-image: radial-gradient(ellipse var(--ui-hole-w) var(--ui-hole-h) at var(--ui-hole-x) var(--ui-hole-y),
+    transparent 0%, transparent var(--ui-hole-core), #000 100%);
+}
+.persona-uiglow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse var(--ui-hole-w) calc(var(--ui-hole-h) * 0.75) at var(--ui-hole-x) var(--ui-hole-y),
+      rgb(var(--toplight-color) / var(--ui-lift)) 0%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rune-sway { animation: none; }
+  .rune { animation: none; opacity: var(--o); transform: rotate(var(--r)); }
+  .hood-shadow::before, .hood-shadow::after,
+  .persona-dark, .persona-dark::before,
+  .persona-toplight, .persona-toplight::before,
+  .persona-mist::before, .persona-mist span { animation: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="smoke" aria-hidden="true"></canvas>
+  <div id="runes" aria-hidden="true"></div>
+
+  <div class="centre">
+    <div class="window">
+      <iframe
+        src="https://lab.anam.ai/frame/8a4c5b62-82f6-4ba0-bd3a-beb93fc270ec?theme=dark"
+        width="720"
+        height="480"
+        allow="microphone"
+        title="Conversation"></iframe>
+
+      <div class="hood-shadow" aria-hidden="true"></div>
+
+      <div class="persona-veil" aria-hidden="true">
+        <div class="persona-dark"></div>
+        <div class="persona-mist"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="persona-toplight" aria-hidden="true"></div>
+      <div class="persona-uiglow" aria-hidden="true"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ------------------------------------------------------------------
+ * Runes — original invented glyphs on a 24x24 grid, not any real script.
+ * Deterministic placement from a fixed seed, so the layout never jumps.
+ * ------------------------------------------------------------------ */
+(function () {
+  var GLYPHS = [
+    "M12 3v18M7 8l5-5 5 5M8 21h8",
+    "M5 4l14 16M12 4v7M5 20l7-9",
+    "M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M4 4l16 16",
+    "M6 4v16M6 9l10-5M6 15l10 5M16 4v4",
+    "M4 18l8-12 8 12M9 13h6M12 18v3",
+    "M12 3l7 9-7 9-7-9zM12 3v18",
+    "M5 6h14M8 6v12M16 6l-4 6 4 6",
+    "M4 12h16M12 4l-4 8 4 8M17 7v10",
+    "M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 3v5M12 16v5M5 18l4-3",
+    "M6 20V8l6-5 6 5v12M6 14h12",
+    "M4 6l8 6-8 6M13 6h7M13 18h7M16.5 6v12",
+    "M12 4v16M6 8l12 8M18 8l-5 3M6 16l3-2",
+    "M5 5l7 14 7-14M8 11h8",
+    "M7 4h10l-5 7 5 9H7M12 11v9",
+    "M4 12l4-6h8l4 6-4 6H8zM12 6v12",
+    "M8 4l-3 8 3 8M16 4l3 8-3 8M10 12h4"
+  ];
+
+  var seed = 7;
+  function r() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+  var host = document.getElementById("runes");
+  var NS = "http://www.w3.org/2000/svg";
+  var frag = document.createDocumentFragment();
+
+  for (var i = 0; i < 30; i++) {
+    // Keep runes out of the central column so vertical drift never crosses the window.
+    var x = r() * 100;
+    var y = 8 + r() * 92;
+    if (x > 20 && x < 80) x = x < 50 ? ((x - 20) / 30) * 18 : 82 + ((x - 50) / 30) * 14;
+    var d = 25 + r() * 35;
+    var size = 22 + r() * 60;
+    var o = (0.1 + r() * 0.1).toFixed(3);
+    var sd = (d * (0.45 + r() * 0.2)).toFixed(1);
+    var delay = (-r() * d).toFixed(1);
+    var sdelay = (-r() * d).toFixed(1);
+    var rise = (40 + r() * 80).toFixed(0);
+    var sway = (10 + r() * 10).toFixed(0);
+    var rot = Math.round(r() * 360);
+    var spin = ((r() < 0.5 ? -1 : 1) * (8 + r() * 12)).toFixed(1);
+
+    var span = document.createElement("span");
+    span.className = "rune-sway";
+    span.style.left = x + "%";
+    span.style.top = y + "%";
+    span.style.setProperty("--sway", sway + "px");
+    span.style.setProperty("--sd", sd + "s");
+    span.style.setProperty("--sdelay", sdelay + "s");
+
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "var(--stage-rune)");
+    svg.setAttribute("stroke-width", "1.1");
+    svg.setAttribute("stroke-linecap", "square");
+    svg.setAttribute("class", "rune");
+    svg.style.setProperty("--r", rot + "deg");
+    svg.style.setProperty("--spin", spin + "deg");
+    svg.style.setProperty("--o", o);
+    svg.style.setProperty("--d", d.toFixed(1) + "s");
+    svg.style.setProperty("--delay", delay + "s");
+    svg.style.setProperty("--rise", "-" + rise + "px");
+
+    var path = document.createElementNS(NS, "path");
+    path.setAttribute("d", GLYPHS[i % GLYPHS.length]);
+    svg.appendChild(path);
+    span.appendChild(svg);
+    frag.appendChild(span);
+  }
+  host.appendChild(frag);
+})();
+
+/* ------------------------------------------------------------------
+ * Smoke — one WebGL fragment shader at half resolution, one rAF loop.
+ * Falls back silently to the flat base colour if WebGL is unavailable.
+ * ------------------------------------------------------------------ */
+(function () {
+  var VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+  var FRAG = [
+    "precision mediump float;",
+    "uniform vec2 r;uniform float t;",
+    "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+    "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
+    "return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}",
+    "float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}",
+    "void main(){",
+    "  vec2 uv=gl_FragCoord.xy/r.y;vec2 c=gl_FragCoord.xy/r;",
+    "  float s=t*.012;",
+    "  vec2 q=vec2(fbm(uv*1.1+vec2(s,-s*.6)),fbm(uv*1.1+vec2(-s*.7,s*.4)+5.2));",
+    "  float far=fbm(uv*.8+q*1.4+vec2(s*.5,s*.2));",
+    "  float near=fbm(uv*2.2+q*2.+vec2(-s*1.3,s*.9)+9.1);",
+    "  float fog=smoothstep(.3,.95,far*.75+near*.45);",
+    "  float lift=pow(1.-c.y,1.6);",
+    "  vec3 base=vec3(.027,.043,.031);",
+    "  vec3 green=vec3(.05,.16,.09);",
+    "  vec3 col=base+green*fog*(.35+.9*lift)+vec3(.01,.03,.018)*near*lift;",
+    "  col*=mix(.75,1.,smoothstep(.2,.9,fog));",
+    "  float v=distance(c,vec2(.5,.5));col*=1.-smoothstep(.35,.95,v)*.85;",
+    "  col+=(h(gl_FragCoord.xy+fract(t))-.5)/255.;",
+    "  gl_FragColor=vec4(col,1.);",
+    "}"
+  ].join("\n");
+
+  var cv = document.getElementById("smoke");
+  var gl = cv && (cv.getContext("webgl", { antialias: false, alpha: false }) ||
+                  cv.getContext("experimental-webgl", { antialias: false, alpha: false }));
+  if (!gl) return;
+
+  function sh(type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  var pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(pr);
+  gl.useProgram(pr);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(pr, "p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  var uR = gl.getUniformLocation(pr, "r");
+  var uT = gl.getUniformLocation(pr, "t");
+
+  // Half resolution: the fog is soft, and it keeps laptops cool.
+  var scale = 0.5;
+  function resize() {
+    cv.width = Math.max(1, Math.floor(window.innerWidth * scale));
+    cv.height = Math.max(1, Math.floor(window.innerHeight * scale));
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(uR, cv.width, cv.height);
+  }
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var t0 = performance.now() - 20000;
+
+  function draw() {
+    gl.uniform1f(uT, (performance.now() - t0) / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!reduce) requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener("resize", function () { resize(); if (reduce) draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>
