@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scam 2010 · Bharosa Hai?</title>
+<meta name="robots" content="noindex">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: "Helvetica Neue", Arial, sans-serif; }
+  #ad { position: relative; width: min(100vw, 100vh); height: min(100vw, 100vh); background: #000 url("poster.jpg") center / cover no-repeat; overflow: hidden; user-select: none; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 140ms linear; pointer-events: none; }
+  video.on { opacity: 1; }
+  #logo { position: absolute; top: 4%; left: 4.2%; width: 23%; z-index: 3; pointer-events: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.55)); transition: opacity 300ms; }
+  .hide { opacity: 0 !important; pointer-events: none !important; }
+  .hs-wrap { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); width: 70%; display: flex; flex-direction: column; gap: 2.2vmin; z-index: 4; transition: opacity 320ms ease; }
+  .hs-q { text-align: center; color: #f8f3ea; font-weight: 800; font-size: 5.4vmin; letter-spacing: .01em; text-shadow: 0 2px 12px rgba(0,0,0,.7); margin-bottom: .6vmin; }
+  .hs { border: 0; border-radius: 999px; min-height: 8.4vmin; font: 700 3.7vmin/1 inherit; font-family: inherit; cursor: pointer; background: rgba(248,243,234,.95); color: #111; box-shadow: 0 4px 16px rgba(0,0,0,.45); }
+  .hs.no { background: rgba(14,12,10,.72); color: #f8f3ea; border: 1.5px solid rgba(248,243,234,.75); }
+  .mini { position: absolute; top: 3.6%; z-index: 5; border: 0; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font: 600 2.6vmin/1 inherit; font-family: inherit; padding: 1.8vmin 2.6vmin; cursor: pointer; transition: opacity 250ms; }
+  .mini.r { right: 3.6%; } .mini.l { left: 3.6%; }
+  #cta { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); z-index: 4; border: 0; border-radius: 999px; background: #e0171f; color: #fff; font: 700 3.6vmin/1 inherit; font-family: inherit; padding: 2.6vmin 6vmin; cursor: pointer; text-decoration: none; box-shadow: 0 4px 16px rgba(0,0,0,.45); transition: opacity 320ms; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #e8b25c; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div id="ad" role="group" aria-label="Scam 2010 ad. Answer the agent: Bharosa hai?">
+  <video id="vIntro" class="on" src="clips/intro.mp4" poster="poster.jpg" muted playsinline loop autoplay preload="auto"></video>
+  <video id="vHaan" src="clips/haan.mp4" muted playsinline loop preload="none"></video>
+  <video id="vNahi" src="clips/nahi.mp4" muted playsinline loop preload="none"></video>
+  <img id="logo" src="logo.png" alt="Scam 2010: The Subrata Roy Saga">
+  <button class="mini r" id="snd" type="button">Tap for sound</button>
+  <button class="mini r hide" id="back" type="button">Phir se</button>
+  <div class="hs-wrap hide" id="hs">
+    <p class="hs-q">Bharosa hai?</p>
+    <button class="hs" type="button" data-b="vHaan">Haan, bharosa hai</button>
+    <button class="hs no" type="button" data-b="vNahi">Nahi</button>
+  </div>
+  <a id="cta" class="hide" href="https://www.sonyliv.com/shows/scam-2010-1790007928" target="_blank" rel="noopener">Watch Trailer</a>
+</div>
+<script>
+/* Intro loops until a choice; a choice opens only that branch (the other never loads); branches loop; "Phir se" goes back. */
+const $ = id => document.getElementById(id);
+const vI = $('vIntro'), hs = $('hs'), back = $('back'), snd = $('snd'), cta = $('cta'), logo = $('logo');
+let active = vI, soundOn = false;
+const play = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+play(vI);
+vI.addEventListener('timeupdate', () => { if (active === vI && vI.currentTime > 2.4) hs.classList.remove('hide'); });
+function onBranchTime() {               /* end card is the last 2 s: hide the logo, show the CTA */
+  const end = this.duration && this.currentTime > this.duration - 2.0;
+  logo.classList.toggle('hide', !!end); cta.classList.toggle('hide', !end);
+}
+function open(id) {
+  const v = $(id);
+  v.preload = 'auto'; v.currentTime = 0; v.classList.add('on'); play(v);
+  v.addEventListener('timeupdate', onBranchTime);
+  vI.classList.remove('on'); vI.pause();
+  hs.classList.add('hide'); back.classList.remove('hide'); snd.classList.add('hide');
+  active = v;
+}
+hs.querySelectorAll('.hs').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); open(b.dataset.b); }));
+back.addEventListener('click', e => {
+  e.stopPropagation();
+  active.pause(); active.classList.remove('on'); active.removeEventListener('timeupdate', onBranchTime);
+  active = vI; vI.classList.add('on'); vI.currentTime = 0; play(vI);
+  back.classList.add('hide'); snd.classList.remove('hide'); cta.classList.add('hide'); logo.classList.remove('hide');
+});
+snd.addEventListener('click', e => {
+  e.stopPropagation(); soundOn = !soundOn; vI.muted = !soundOn;
+  if (soundOn) { vI.currentTime = 0; play(vI); }
+  snd.textContent = soundOn ? 'Sound on' : 'Tap for sound';
+});
+cta.addEventListener('click', e => e.stopPropagation());
+$('ad').addEventListener('click', () => play(active));
+</script>
+</body>
+</html>
