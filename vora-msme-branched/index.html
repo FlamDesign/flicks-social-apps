@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Vora Business · What does your shop need?</title>
+<link rel="preload" href="clips/intro.mp4" as="video" type="video/mp4">
+<style>
+  :root { --ind: #3d3fb8; --ink: #121226; --paper: #fbfaf6; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #0b0b12; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: "Helvetica Neue", Arial, sans-serif; }
+  #ad { position: relative; width: min(100vw, 100vh); height: min(100vw, 100vh); background: #000 url("poster.jpg") center / cover no-repeat; overflow: hidden; user-select: none; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+  video.on { opacity: 1; }
+  #top { position: absolute; top: 0; left: 0; right: 0; padding: 2.4% 3.2%; display: flex; justify-content: space-between; align-items: center;
+         background: linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,0)); color: rgba(255,255,255,.9); font-size: 2.3vmin; letter-spacing: .03em; z-index: 6; pointer-events: none; }
+  #top .logo { font-weight: 800; letter-spacing: .14em; font-size: 2.8vmin; color: #fff; }
+  #dim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,30,.74) 0%, rgba(10,10,30,.26) 36%, rgba(0,0,0,0) 50%); opacity: 0; transition: opacity 300ms ease; pointer-events: none; z-index: 3; }
+  #dim.on { opacity: 1; }
+  #dim.top { background: linear-gradient(to bottom, rgba(10,10,30,.74) 0%, rgba(10,10,30,.26) 38%, rgba(0,0,0,0) 54%); }
+  .panel.top { bottom: auto; top: 11%; }
+  .panel { position: absolute; left: 0; right: 0; bottom: 6.5%; display: flex; flex-direction: column; align-items: center; gap: 2.8vmin; text-align: center;
+           opacity: 0; transform: translateY(10px); transition: opacity 280ms ease, transform 280ms ease; pointer-events: none; z-index: 4; }
+  .panel.on { opacity: 1; transform: none; pointer-events: auto; }
+  .panel h2 { color: #fff; font-weight: 700; font-size: 5.2vmin; line-height: 1.1; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+  .panel p { color: rgba(255,255,255,.88); font-size: 2.9vmin; margin-top: -1.4vmin; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+  .row { display: flex; gap: 3.6vmin; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  .opt { min-width: 25vmin; padding: 2.4vmin 4.4vmin; border-radius: 99px; background: rgba(251,250,246,.96); color: var(--ink);
+         font-size: 3.4vmin; font-weight: 700; box-shadow: 0 6px 22px rgba(0,0,0,.35); transition: transform 120ms ease; }
+  .opt:active { transform: scale(.95); }
+  .cta { padding: 2.4vmin 6vmin; border-radius: 99px; background: var(--ind); color: #fff; font-size: 3.4vmin; font-weight: 700;
+         box-shadow: 0 6px 22px rgba(30,30,120,.45); text-decoration: none; display: inline-block; }
+  .cta:active { transform: scale(.96); }
+  .ghost { background: none; color: rgba(255,255,255,.85); font-size: 2.5vmin; text-decoration: underline; text-underline-offset: 4px; }
+  #start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 7; background: rgba(0,0,0,.25); }
+  #start.off { display: none; }
+  #start span { width: 16vmin; height: 16vmin; border-radius: 50%; background: rgba(251,250,246,.95); display: flex; align-items: center; justify-content: center; }
+  #start span::after { content: ""; border-left: 5vmin solid var(--ind); border-top: 3vmin solid transparent; border-bottom: 3vmin solid transparent; margin-left: 1.4vmin; }
+</style>
+</head>
+<body>
+<div id="ad">
+  <video id="v-intro" class="on" src="clips/intro.mp4" muted playsinline preload="auto" poster="poster.jpg"></video>
+  <video id="v-stock" src="clips/stock.mp4" muted playsinline preload="auto"></video>
+  <video id="v-pay" src="clips/pay.mp4" muted playsinline preload="auto"></video>
+  <div id="top"><span class="logo">VORA</span><span>Sponsored</span></div>
+  <div id="dim"></div>
+
+  <div class="panel" id="p-intro">
+    <h2>What does your shop need today?</h2>
+    <div class="row">
+      <button class="opt" data-go="stock">Stock</button>
+      <button class="opt" data-go="pay">Payments</button>
+    </div>
+  </div>
+
+  <div class="panel" id="p-stock">
+    <h2>Vora Stock Loan</h2>
+    <p>Restock now, repay as you sell.</p>
+    <a class="cta" href="https://www.flamapp.ai" target="_blank" rel="noopener">Apply now</a>
+    <button class="ghost" data-replay>Watch again</button>
+  </div>
+
+  <div class="panel top" id="p-pay">
+    <h2>Same-day settlement</h2>
+    <p>Today's sales, in your account today.</p>
+    <a class="cta" href="https://www.flamapp.ai" target="_blank" rel="noopener">Apply now</a>
+    <button class="ghost" data-replay>Watch again</button>
+  </div>
+
+  <div id="start" class="off"><span></span></div>
+</div>
+<script>
+(() => {
+  const V = { intro: document.getElementById('v-intro'), stock: document.getElementById('v-stock'), pay: document.getElementById('v-pay') };
+  const P = { intro: document.getElementById('p-intro'), stock: document.getElementById('p-stock'), pay: document.getElementById('p-pay') };
+  const dim = document.getElementById('dim'), start = document.getElementById('start');
+  const HOLD = 1.5; // last 1.5 s of every clip is a held frame
+  let cur = 'intro';
+
+  function hidePanels() { Object.values(P).forEach(p => p.classList.remove('on')); dim.classList.remove('on', 'top'); }
+  function showPanel(k) { dim.classList.toggle('top', P[k].classList.contains('top')); dim.classList.add('on'); P[k].classList.add('on'); }
+
+  function play(k) {
+    hidePanels();
+    const v = V[k];
+    v.currentTime = 0;
+    const p = v.play();
+    // Swap only once the new clip is actually rendering, so the cut has no black frame.
+    const swap = () => { Object.entries(V).forEach(([n, el]) => { if (n !== k) { el.classList.remove('on'); el.pause(); } }); v.classList.add('on'); };
+    if (p && p.then) p.then(() => { requestAnimationFrame(swap); start.classList.add('off'); })
+                      .catch(() => { start.classList.remove('off'); });
+    else swap();
+    cur = k;
+  }
+
+  Object.entries(V).forEach(([k, v]) => {
+    v.addEventListener('timeupdate', () => { if (k === cur && v.duration && v.currentTime >= v.duration - HOLD + 0.2) showPanel(k); });
+    v.addEventListener('ended', () => { if (k === cur) showPanel(k); }); // stays on its last frame
+  });
+
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); play(b.dataset.go); }));
+  document.querySelectorAll('[data-replay]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); play('intro'); }));
+  start.addEventListener('click', () => play(cur));
+
+  // Warm the branch clips so the first tap has no buffering.
+  ['stock', 'pay'].forEach(k => V[k].load());
+  play('intro');
+})();
+</script>
+</body>
+</html>
