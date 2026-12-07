@@ -21,6 +21,12 @@
   .mini { position: absolute; top: 3.6%; z-index: 5; border: 0; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font: 600 2.6vmin/1 inherit; font-family: inherit; padding: 1.8vmin 2.6vmin; cursor: pointer; transition: opacity 250ms; }
   .mini.r { right: 3.6%; } .mini.l { left: 3.6%; }
   #cta { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); z-index: 4; border: 0; border-radius: 999px; background: #e0171f; color: #fff; font: 700 3.6vmin/1 inherit; font-family: inherit; padding: 2.6vmin 6vmin; cursor: pointer; text-decoration: none; box-shadow: 0 4px 16px rgba(0,0,0,.45); transition: opacity 320ms; }
+  .who { display: flex; flex-direction: column; align-items: center; gap: 1vmin; margin-bottom: 1.6vmin; }
+  .who-tag { background: #e8b25c; color: #120d06; font-weight: 800; font-size: 2.5vmin; letter-spacing: .14em; text-transform: uppercase; padding: 1vmin 2.2vmin; border-radius: .8vmin; }
+  .who-line { color: #f8f3ea; font-weight: 600; font-size: 3.4vmin; text-align: center; white-space: nowrap; text-shadow: 0 2px 10px rgba(0,0,0,.75); }
+  #grad { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(to top, rgba(0,0,0,.62) 0%, rgba(0,0,0,.25) 34%, rgba(0,0,0,0) 52%); transition: opacity 300ms; }
+  .btns { display: flex; flex-direction: column; gap: 2.2vmin; transition: opacity 320ms ease; }
+  .btns.wait { visibility: hidden; opacity: 0; }
   button:focus-visible, a:focus-visible { outline: 3px solid #e8b25c; outline-offset: 3px; }
 </style>
 </head>
@@ -32,10 +38,14 @@
   <img id="logo" src="logo.png" alt="Scam 2010: The Subrata Roy Saga">
   <button class="mini r" id="snd" type="button">Tap for sound</button>
   <button class="mini r hide" id="back" type="button">Phir se</button>
+  <div id="grad" class="hide"></div>
   <div class="hs-wrap hide" id="hs">
+    <div class="who"><span class="who-tag">Sahara Pariwar · Agent</span><span class="who-line">“Bas 20 rupaye roz. Paisa safe hai.”</span></div>
     <p class="hs-q">Bharosa hai?</p>
-    <button class="hs" type="button" data-b="vHaan">Haan, bharosa hai</button>
-    <button class="hs no" type="button" data-b="vNahi">Nahi</button>
+    <div class="btns wait" id="btns">
+      <button class="hs" type="button" data-b="vHaan">Haan, bharosa hai</button>
+      <button class="hs no" type="button" data-b="vNahi">Nahi</button>
+    </div>
   </div>
   <a id="cta" class="hide" href="https://www.sonyliv.com/shows/scam-2010-1790007928" target="_blank" rel="noopener">Watch Trailer</a>
 </div>
@@ -46,7 +56,12 @@ const vI = $('vIntro'), hs = $('hs'), back = $('back'), snd = $('snd'), cta = $(
 let active = vI, soundOn = false;
 const play = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
 play(vI);
-vI.addEventListener('timeupdate', () => { if (active === vI && vI.currentTime > 2.4) hs.classList.remove('hide'); });
+/* the agent's tag and question come in as he appears; the answers follow at 2.4 s */
+vI.addEventListener('timeupdate', () => {
+  if (active !== vI) return;
+  if (vI.currentTime > 0.4) { hs.classList.remove('hide'); $('grad').classList.remove('hide'); }
+  if (vI.currentTime > 2.4) $('btns').classList.remove('wait');
+});
 function onBranchTime() {               /* end card is the last 2 s: hide the logo, show the CTA */
   const end = this.duration && this.currentTime > this.duration - 2.0;
   logo.classList.toggle('hide', !!end); cta.classList.toggle('hide', !end);
@@ -56,7 +71,7 @@ function open(id) {
   v.preload = 'auto'; v.currentTime = 0; v.classList.add('on'); play(v);
   v.addEventListener('timeupdate', onBranchTime);
   vI.classList.remove('on'); vI.pause();
-  hs.classList.add('hide'); back.classList.remove('hide'); snd.classList.add('hide');
+  hs.classList.add('hide'); $('grad').classList.add('hide'); back.classList.remove('hide'); snd.classList.add('hide');
   active = v;
 }
 hs.querySelectorAll('.hs').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); open(b.dataset.b); }));
@@ -64,7 +79,7 @@ back.addEventListener('click', e => {
   e.stopPropagation();
   active.pause(); active.classList.remove('on'); active.removeEventListener('timeupdate', onBranchTime);
   active = vI; vI.classList.add('on'); vI.currentTime = 0; play(vI);
-  back.classList.add('hide'); snd.classList.remove('hide'); cta.classList.add('hide'); logo.classList.remove('hide');
+  back.classList.add('hide'); snd.classList.remove('hide'); cta.classList.add('hide'); logo.classList.remove('hide'); $('btns').classList.add('wait');
 });
 snd.addEventListener('click', e => {
   e.stopPropagation(); soundOn = !soundOn; vI.muted = !soundOn;
