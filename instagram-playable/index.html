@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#000000" />
-  <title>GM playable ad on Instagram</title>
+  <title>Zara playable ad on Instagram</title>
   <meta name="author" content="Flam" />
   <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -83,29 +83,21 @@
       <section class="pl-load" id="plLoad" hidden>
         <header class="pl-h"><button class="pl-x" id="plLoadX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><line x1="20" x2="4" y1="4" y2="20"/><line x1="4" x2="20" y1="4" y2="20"/></svg></button><span></span></header>
         <div class="pl-load-mid">
-          <div class="pl-badge"><img src="../gm/media/logo_gm.svg" alt="General Motors"></div>
-          <b>generalmotors</b>
+          <div class="pl-badge"><img src="media/zara_b.png" alt="Zara"></div>
+          <b>zara</b>
           <div class="pl-bar"><i id="plBar"></i></div>
           <small id="plPct">Loading, 0% complete</small>
         </div>
       </section>
 
-      <!-- Playable: the GM configurator, full screen -->
-      <section class="pl" id="pl" hidden>
-        <canvas id="cfgCanvas"></canvas>
-        <header class="pl-h over"><button class="pl-x" id="plX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><line x1="20" x2="4" y1="4" y2="20"/><line x1="4" x2="20" y1="4" y2="20"/></svg></button>
-          <div class="pl-who"><b>generalmotors</b><small>Sponsored</small></div><span class="pl-sp"></span></header>
-        <div class="cars" id="cars" role="tablist" aria-label="Choose a vehicle"></div>
-        <div class="car-name" id="carName"></div>
-        <div class="panel">
-          <div class="row"><label>Color <em id="colName"></em></label><div class="sw" id="swatches"></div></div>
-          <div class="row"><label>Modification</label><div class="mods" id="mods"></div></div>
-          <div class="row"><label>Environment</label><div class="envs" id="envs"></div></div>
-          <div class="pl-f">
-            <span class="app-ic" id="appIc"></span>
-            <div class="app-t"><b id="appName">myGMC</b><small>General Motors · Free</small></div>
-            <a class="install" id="install" href="#" target="_blank" rel="noopener">Install now</a>
-          </div>
+      <!-- Playable: the Zara Tops Flick, full screen (flam-links/zara-tops, mounted in the frame below) -->
+      <section class="pl behind" id="pl">
+        <div class="pl-stage"><iframe id="zf" title="Zara" allow="autoplay"></iframe>
+          <button class="pl-x over" id="plX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><line x1="20" x2="4" y1="4" y2="20"/><line x1="4" x2="20" y1="4" y2="20"/></svg></button></div>
+        <div class="pl-f">
+          <span class="app-ic"></span>
+          <div class="app-t"><b>ZARA</b><small>Shopping · Free</small></div>
+          <a class="install" id="install" href="#" target="_blank" rel="noopener">Install now</a>
         </div>
       </section>
 
@@ -122,24 +114,6 @@
     <div class="home-ind"></div>
   </div>
 </div>
-<script src="../gm/data.js"></script>
-<script>
-  /* Shares the GM configurator's data, renderer and clips with ../gm/ (the Facebook version). */
-  (function () {
-    const G = window.GM, up = (p) => (p && !p.startsWith('../') && !p.startsWith('http') ? '../gm/' + p : p);
-    G.cars.forEach((c) => { c.thumb = up(c.thumb); c.logo = up(c.logo); });
-    G.envs.forEach((e) => { e.thumb = up(e.thumb); });
-    G.atlas = (car) => `../gm/media/atlas_${car}.mp4`;
-    G.mask = (car) => `../gm/media/mask_${car}.mp4`;
-    /* Playable ads run under Meta's app promotion objective, so the CTA installs GM's own app for that vehicle. */
-    const apps = {
-      gmc: { name: 'myGMC', ios: 'https://apps.apple.com/us/app/mygmc/id399408958', android: 'https://play.google.com/store/apps/details?id=com.gm.gmc.nomad.ownership' },
-      chevrolet: { name: 'myChevrolet', ios: 'https://apps.apple.com/us/app/mychevrolet/id398596699', android: 'https://play.google.com/store/apps/details?id=com.gm.chevrolet.nomad.ownership' },
-    };
-    G.appFor = (carId) => (carId === 'corvette' ? apps.chevrolet : apps.gmc);
-  })();
-</script>
-<script src="../gm/engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

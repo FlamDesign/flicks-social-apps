@@ -1,13 +1,14 @@
-/* GM configurator as an Instagram playable ad, in the three placements Meta runs playable ads on Instagram:
+/* The Zara Tops Flick as an Instagram playable ad, in the three placements Meta runs playable ads on Instagram:
    Feed, Stories and Reels. Each shows the lead-in video with Meta's "Tap to try" prompt and the Install now CTA;
-   a tap opens the full-screen playable (the configurator), whose CTA installs GM's app for the chosen vehicle.
-   The configurator's data, WebGL renderer and clips are shared with ../gm/ (the Facebook version). */
+   a tap opens the playable full screen: the Flick itself, flam-links/zara-tops (same site, mounted unchanged in a frame
+   through its own Hub.mount), opening on the look the lead-in was showing. Playable ads run only under Meta's app
+   promotion objective, so Install now opens the Zara app in the App Store or Google Play. */
 (function () {
   const $ = (id) => document.getElementById(id);
-  const G = window.GM;
-  const carById = (id) => G.cars.find((c) => c.id === id);
+  const ZT = new URL('../../flam-links/zara-tops/', location.href).href;   // the hosted Flick (FlamDesign/flam-links)
   const isAndroid = /Android/i.test(navigator.userAgent);
-  const storeUrl = (carId) => { const a = G.appFor(carId); return isAndroid ? a.android : a.ios; };
+  const STORE = isAndroid ? 'https://play.google.com/store/apps/details?id=com.inditex.zara' : 'https://apps.apple.com/us/app/zara/id547951480';
+  $('install').href = STORE;
 
   /* ---------- organic content (invented accounts; photos from Unsplash, clips from Mixkit) ---------- */
   const U = (id, w = 1080) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -51,7 +52,7 @@
     { u: 'wanderlust.films', av: AV(5), video: MX(15169), cap: 'this place is unreal 🌊', likes: 210400, comments: 1840, audio: 'Original audio' },
     { u: 'biscuit.the.corgi', av: U('photo-1543466835-00a7907e9de1', 150), video: MX(1476), cap: 'zoomies at 7am are a lifestyle 🐶💨', likes: 30244, comments: 640, audio: 'biscuit.the.corgi · Original audio' },
   ];
-  const AD = { likes: 18400, comments: 512, caption: 'Three icons. Every colour, every build, every road. Make yours right here.' };
+  const AD = { likes: 24700, comments: 386, caption: 'Tops, straight off the runway. Twelve looks, one walk.' };
 
   /* ---------- video playback: only what is on screen and not covered plays ---------- */
   const seen = new Map();   // video -> visible ratio
@@ -66,31 +67,24 @@
     }
   }
 
-  /* ---------- lead-in videos: each follows the film's beats for its caption and its CTA ---------- */
-  let beats = [];
-  fetch('../gm/media/hook.json').then((r) => r.json()).then((j) => { beats = j; }).catch((e) => console.warn('[ig-playable] no beat schedule', e));
-  // a change counts once the film's sweep (0.72 s) is half way across, so the caption and a tap match what is on screen
-  const beatAt = (t) => { let b = beats[0]; for (const x of beats) if (x.t <= t - 0.36) b = x; return b || { car: 'sierra', env: 'lake', mod: 'stock', col: '', label: 'Sierra 1500' }; };
-  const leads = [];   // { video, kicker, ctas: [a] }
-  function follow(L) {
-    const b = beatAt(L.video.currentTime);
-    if (b.label !== L.label) { L.label = b.label; if (L.kicker) L.kicker.textContent = b.label; }
-    if (b.car !== L.car) { L.car = b.car; L.ctas.forEach((a) => { a.href = storeUrl(b.car); }); }
-  }
-  (function tick() { leads.forEach(follow); requestAnimationFrame(tick); })();
-  function leadIn({ src, poster, tall }) {
+  /* ---------- lead-in: the Flick's own Tops film (m/home/m.json "ad"): the first seven looks, one every 2 s ---------- */
+  const LOOK_S = 2, LEAD_LOOKS = 7;
+  const lookAt = (t) => Math.min(LEAD_LOOKS - 1, Math.max(0, Math.floor(t / LOOK_S)));
+  const tops = fetch(ZT + 'm/home/m.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('m.json ' + r.status); return r.json(); });
+  const leadSrc = tops.then((m) => ZT + 'm/home/' + m.ad);
+  leadSrc.catch((e) => console.error('[ig-playable] the Zara lead-in film did not load', e));
+  const leads = [];
+  function leadIn() {
     const wrap = document.createElement('div'); wrap.className = 'lead'; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'Tap to try');
-    wrap.innerHTML = `<video src="${src}" ${poster ? `poster="${poster}"` : ''} preload="auto" muted loop playsinline></video>
-      <div class="lead-copy"${tall ? ` style="top:${tall}px"` : ''}><b>Configure your car.</b><small>Sierra 1500</small></div>
-      <span class="try">${IC.hand}Tap to try</span>`;
+    wrap.innerHTML = `<video preload="auto" muted loop playsinline></video><span class="try">${IC.hand}Tap to try</span>`;
     const v = wrap.querySelector('video'); watch(v);
-    const L = { video: v, kicker: wrap.querySelector('small'), ctas: [], label: '', car: '' }; leads.push(L);
-    v.addEventListener('timeupdate', () => follow(L));   // also when animation frames are paused
-    wrap.addEventListener('click', () => openPlayable(beatAt(v.currentTime), v));
+    leadSrc.then((u) => { v.src = u; syncVideos(); });
+    const L = { video: v, ctas: [] }; leads.push(L);
+    wrap.addEventListener('click', () => openPlayable(lookAt(v.currentTime)));
     return { el: wrap, L };
   }
-  function ctaBar(L, cls = '') {
-    const a = document.createElement('a'); a.className = 'cta-bar ' + cls; a.target = '_blank'; a.rel = 'noopener'; a.href = storeUrl('sierra');
+  function ctaBar(L) {
+    const a = document.createElement('a'); a.className = 'cta-bar'; a.target = '_blank'; a.rel = 'noopener'; a.href = STORE;
     a.innerHTML = `<span>Install now</span>${IC.chev}`; L.ctas.push(a); return a;
   }
 
@@ -112,13 +106,13 @@
   }
   function feedAd() {
     const el = document.createElement('article'); el.className = 'post'; el.dataset.place = 'feed';
-    el.innerHTML = `<div class="post-h"><span class="av av-32 av-gm"></span><div class="who"><b>generalmotors${VERIFIED}</b><small>Sponsored</small></div><button class="dots3" aria-label="More">${IC.more}</button></div>`;
+    el.innerHTML = `<div class="post-h"><span class="av av-32 av-zara"></span><div class="who"><b>zara${VERIFIED}</b><small>Sponsored</small></div><button class="dots3" aria-label="More">${IC.more}</button></div>`;
     const media = document.createElement('div'); media.className = 'media';
-    const { el: lead, L } = leadIn({ src: '../gm/media/hook.mp4', poster: '../gm/media/hook_poster.jpg' });
+    const { el: lead, L } = leadIn();
     media.appendChild(lead); el.appendChild(media);
     el.appendChild(ctaBar(L));
     el.appendChild(actions(el, AD.comments));
-    el.appendChild(caption(el, { user: 'generalmotors', text: AD.caption, likes: AD.likes, comments: AD.comments, time: 'Sponsored' }));
+    el.appendChild(caption(el, { user: 'zara', text: AD.caption, likes: AD.likes, comments: AD.comments, time: 'Sponsored' }));
     return el;
   }
   function organicPost(p) {
@@ -153,11 +147,11 @@
     dropStoryLead();
     document.querySelector('.story-tap')?.remove();
     if (s.ad) {
-      storyLead = leadIn({ src: 'media/hook_916.mp4', tall: 70 });
+      storyLead = leadIn();
       media.appendChild(storyLead.el);
-      $('storyAv').className = 'av av-32 av-gm'; $('storyAv').style.backgroundImage = '';
-      $('storyName').innerHTML = `generalmotors${VERIFIED}`; $('storySub').textContent = 'Sponsored';
-      const pill = ctaBar(storyLead.L, 'pill'); pill.className = 'pill'; pill.innerHTML = 'Install now';
+      $('storyAv').className = 'av av-32 av-zara'; $('storyAv').style.backgroundImage = '';
+      $('storyName').innerHTML = `zara${VERIFIED}`; $('storySub').textContent = 'Sponsored';
+      const pill = ctaBar(storyLead.L); pill.className = 'pill'; pill.innerHTML = 'Install now';
       $('storyFoot').appendChild(pill);
       const tap = document.createElement('div'); tap.className = 'story-tap'; tap.onclick = () => storyLead.el.click(); $('story').appendChild(tap);
       storyLead.L.video.currentTime = 0;
@@ -200,13 +194,13 @@
     let L = null;
     if (r.ad) {
       el.dataset.place = 'reels';
-      const li = leadIn({ src: 'media/hook_916.mp4', tall: 56 }); L = li.L; el.appendChild(li.el);
+      const li = leadIn(); L = li.L; el.appendChild(li.el);
     } else { const v = document.createElement('video'); v.src = r.video; v.preload = 'metadata'; watch(v); el.appendChild(v); }
     const likes = r.ad ? AD.likes : r.likes, comments = r.ad ? AD.comments : r.comments;
     el.insertAdjacentHTML('beforeend', `<div class="shade"></div>
       <div class="rail"><button class="lk" aria-label="Like">${IC.heart}<span>${fmt(likes)}</span></button><button aria-label="Comment">${IC.comment}<span>${fmt(comments)}</span></button><button aria-label="Share">${IC.share.replace('style="width:22px;height:22px"', '')}<span>${fmt(Math.round(likes / 40))}</span></button><button aria-label="More">${IC.more.replace('style="width:20px;height:20px"', '')}</button>
-        <span class="sq" style="${r.ad ? "background:#fff url('../gm/media/logo_gm.svg') center/70% no-repeat" : `background-image:url('${r.av}')`}"></span></div>
-      <div class="rcap"><div class="u"><span class="av av-32 ${r.ad ? 'av-gm' : ''}" style="${r.ad ? '' : `background-image:url('${r.av}')`}"></span><span style="display:flex;align-items:center;gap:4px">${r.ad ? 'generalmotors' + VERIFIED : r.u}</span><button class="follow">Follow</button></div>
+        <span class="sq" style="${r.ad ? "background:#fff url('media/zara_b.png') center/86% no-repeat" : `background-image:url('${r.av}')`}"></span></div>
+      <div class="rcap"><div class="u"><span class="av av-32 ${r.ad ? 'av-zara' : ''}" style="${r.ad ? '' : `background-image:url('${r.av}')`}"></span><span style="display:flex;align-items:center;gap:4px">${r.ad ? 'zara' + VERIFIED : r.u}</span><button class="follow">Follow</button></div>
         <div class="c">${r.ad ? AD.caption : r.cap}</div>${r.ad ? '<div class="s">Sponsored</div>' : `<div class="a">♫ ${r.audio}</div>`}</div>`);
     if (r.ad) el.querySelector('.rcap').appendChild(ctaBar(L));
     const lk = el.querySelector('.lk'); lk.onclick = (e) => { e.stopPropagation(); const s = lk.querySelector('svg'); s.classList.toggle('liked'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); lk.querySelector('span').textContent = fmt(likes + (s.classList.contains('liked') ? 1 : 0)); };
@@ -228,123 +222,81 @@
   function pushNav(kind) { history.pushState({ ig: kind }, ''); }
   history.replaceState({ ig: 'root' }, '');
   addEventListener('popstate', () => {
-    if (!$('pl').hidden || !$('plLoad').hidden) closePlayable(true);
+    if (plOpen) closePlayable(true);
     else if (!$('story').hidden) closeStory(true);
   });
 
-  /* ---------- the playable: GM configurator (downloads, renderer and controls as in ../gm/app.js) ---------- */
-  const blobs = {}, inflight = {}, progress = {};
-  function fetchAtlas(carId) {
-    const url = G.atlas(carId);
-    if (blobs[carId]) return Promise.resolve(blobs[carId]);
-    return inflight[carId] = inflight[carId] || (async () => {
-      try {
-        const r = await fetch(url); if (!r.ok) throw new Error(r.status);
-        const total = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
-        for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; progress[carId] = total ? got / total : 0.5; }
-        progress[carId] = 1;
-        return (blobs[carId] = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' })));
-      } catch (e) { console.warn('[ig-playable] download failed, streaming instead:', url, e); progress[carId] = 1; return (blobs[carId] = url); }
-    })();
-  }
-  const masks = {}, maskInflight = {};
-  function fetchMask(carId) {
-    if (masks[carId] !== undefined) return Promise.resolve(masks[carId]);
-    return maskInflight[carId] = maskInflight[carId] || fetch(G.mask(carId)).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-      .then((b) => (masks[carId] = URL.createObjectURL(b)))
-      .catch((e) => { console.warn('[ig-playable] no silhouette for', carId, e); return (masks[carId] = null); });
-  }
-  async function fetchAll(first) {
-    const order = [first, ...G.cars.map((c) => c.id).filter((c) => c !== first)];
-    for (const c of order) { const u = await fetchAtlas(c); const m = await fetchMask(c); if (cfg) { cfg.preload(u); if (m) cfg.preload(m); } }
-  }
-  window.__gmProgress = () => ({ ...progress });
-  window.__gmEngine = () => cfg;
-  fetchAll('sierra');   // all three vehicles download while the lead-in plays
+  /* ---------- the playable: the Zara Tops Flick, full screen ---------- */
+  // One frame for the page, based on the Flick's own folder so its relative files resolve there. It loads hub.js and
+  // starts Hub.preload() when the page opens (Tops first), as the Flick's own reels page does; a tap mounts the hub on
+  // the look the lead-in was showing, and closing unmounts it. The Flick's files are not copied or changed.
+  const zf = $('zf');
+  let zwin = null, hub = null, plOpen = false, openSeq = 0, prevOverlay = 0;
+  zf.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="${ZT}">
+<style>html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#000}
+/* Instagram supplies the close button and the CTA (Install now): the Flick's own back arrow, bag and ADD TO CART are hidden */
+.hubroot #back,.hubroot #checkout,.hubroot #add{visibility:hidden!important}</style></head><body></body></html>`;
+  const hubReady = new Promise((ok, no) => {
+    zf.addEventListener('load', () => {
+      zwin = zf.contentWindow; const d = zf.contentDocument, sc = d.createElement('script');
+      sc.src = ZT + 'hub.js?v=' + Date.now();
+      sc.onload = () => { try { zwin.Hub.preload().catch((e) => console.warn('[ig-playable] preload:', e)); } catch (e) {} ok(zwin.Hub); };
+      sc.onerror = () => no(new Error('hub.js did not load from ' + ZT));
+      d.head.appendChild(sc);
+    }, { once: true });
+  });
+  hubReady.catch((e) => console.error('[ig-playable]', e));
+  window.__zhub = () => hub;
 
-  let cfg = null;
-  const st = { car: 'sierra', color: 0, mod: 'stock', env: 'lake' };
-  function ensureCfg() {
-    if (!cfg) { cfg = new PaintPlayer($('cfgCanvas'), { focusY: 0.46, grid: G.grid || [6, 2] }); Object.values(blobs).forEach((u) => cfg.preload(u)); Object.values(masks).forEach((u) => u && cfg.preload(u)); }
-    return cfg;
+  function fail(e) {
+    console.error('[ig-playable] the Zara Flick did not start:', e);
+    $('plBar').style.background = '#ff3040';
+    $('plPct').textContent = 'This Flick could not load. Close it and try again.';
   }
-  async function apply(animate = true, mode = 'car') {
-    const car = carById(st.car), c = car.colors[st.color], src = await fetchAtlas(st.car), mask = await fetchMask(st.car);
-    ensureCfg().show(src, G.cell(st.car, st.env, st.mod), c.hex, { spec: c.spec ?? 1, animate, mode, mask });
-    $('colName').textContent = c.name;
-  }
-  function renderCars() {
-    $('cars').innerHTML = '';
-    G.cars.forEach((c) => {
-      const b = document.createElement('button'); b.className = 'car' + (c.id === st.car ? ' on' : ''); b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', c.id === st.car); b.setAttribute('aria-label', c.name); b.style.backgroundImage = `url(${c.thumb})`;
-      b.onclick = () => { if (st.car === c.id) return; st.car = c.id; st.color = 0; st.mod = 'stock'; renderAll(); apply(); };
-      $('cars').appendChild(b);
-    });
-    const car = carById(st.car), app = G.appFor(st.car);
-    $('carName').textContent = `${car.year} ${car.name}`;
-    $('appName').textContent = app.name;
-    $('appIc').style.backgroundImage = `url(${car.logo})`;
-    $('install').href = storeUrl(st.car);
-  }
-  function renderColors() {
-    const car = carById(st.car); $('swatches').innerHTML = '';
-    car.colors.forEach((c, i) => {
-      const b = document.createElement('button'); b.className = 'dot' + (i === st.color ? ' on' : '');
-      b.style.background = c.spec !== undefined && c.spec < 1 ? c.hex : `radial-gradient(circle at 35% 30%, #ffffff55, transparent 45%), ${c.hex}`;
-      b.setAttribute('aria-label', c.name); b.title = c.name;
-      b.onclick = () => { if (st.color === i) return; st.color = i; renderColors(); apply(); };
-      $('swatches').appendChild(b);
-    });
-  }
-  function renderMods() {
-    const car = carById(st.car); $('mods').innerHTML = '';
-    car.mods.forEach((m) => {
-      const b = document.createElement('button'); b.className = 'chip' + (m.id === st.mod ? ' on' : ''); b.textContent = m.name;
-      b.onclick = () => { if (st.mod === m.id) return; st.mod = m.id; renderMods(); apply(); };
-      $('mods').appendChild(b);
-    });
-  }
-  function renderEnvs() {
-    $('envs').innerHTML = '';
-    G.envs.forEach((e) => {
-      const b = document.createElement('button'); b.className = 'env env-' + e.id + (e.id === st.env ? ' on' : '');
-      b.style.backgroundImage = `url(${e.thumb})`; b.setAttribute('aria-label', e.name); b.title = e.name;
-      b.onclick = () => { if (st.env === e.id) return; st.env = e.id; renderEnvs(); apply(true, 'road'); };
-      $('envs').appendChild(b);
-    });
-  }
-  function renderAll() { renderCars(); renderColors(); renderMods(); renderEnvs(); }
-
-  let openSeq = 0, prevOverlay = 0;
-  async function openPlayable(b, fromVideo) {
-    const seq = ++openSeq;
-    const car = carById(b.car) ? b.car : 'sierra';
-    st.car = car; st.env = b.env || 'lake'; st.mod = carById(car).mods.some((m) => m.id === b.mod) ? b.mod : 'stock';
-    st.color = Math.max(0, carById(car).colors.findIndex((c) => c.hex.toLowerCase() === (b.col || '').toLowerCase()));
+  async function openPlayable(look) {
+    if (plOpen) return;
+    const seq = ++openSeq; plOpen = true;
+    try { if (zwin && zwin.Hub) zwin.Hub.unlock(); } catch (e) {}   // inside the tap, so its sound may start
     prevOverlay = overlay; overlay = 2; syncVideos(); pushNav('playable');
     $('xf').hidden = true; $('xfScrim').hidden = true; $('xf').setAttribute('aria-expanded', false);
-    $('plLoad').hidden = false;
-    const bar = $('plBar'); let shown = 0; bar.style.width = '0%';
-    const prog = setInterval(() => { shown = Math.max(shown, Math.min(96, (progress[st.car] || 0) * 96)); bar.style.width = shown + '%'; $('plPct').textContent = `Loading, ${Math.round(shown)}% complete`; }, 80);
-    renderAll(); $('pl').hidden = false; $('pl').classList.add('behind');
+    const bar = $('plBar'); bar.style.width = '0%'; bar.style.background = ''; $('plPct').textContent = 'Loading, 0% complete';
+    $('plLoad').hidden = false; $('pl').classList.remove('behind');   // under the loading screen, but drawn (iOS will not play a hidden video)
+    let m;
     try {
-      ensureCfg(); await fetchAtlas(st.car); await apply(false);
-      await new Promise((r) => { const v = cfg.preload(blobs[st.car]); if (v.readyState >= 3) r(); else v.addEventListener('canplay', r, { once: true }); });
-    } catch (e) { console.error('[ig-playable] configurator failed to start', e); }
-    clearInterval(prog);
-    if (seq !== openSeq || $('plLoad').hidden) return;   // closed while loading
-    bar.style.width = '100%'; $('plPct').textContent = 'Loading, 100% complete';
-    setTimeout(() => { if (seq !== openSeq) return; $('plLoad').hidden = true; $('pl').classList.remove('behind'); cfg.play(); }, 200);
+      const H = await hubReady; m = await tops;
+      if (seq !== openSeq) return;
+      hub = H.mount(zwin.document.body, { cat: 'tops', look, inset: true, deep: false, onBack: () => closePlayable() });
+    } catch (e) { return fail(e); }
+    // Progress: the files this look needs, as the frame has them (preloaded or fetched now), then its first frame on screen.
+    const need = ['m/cats.json', 'm/home/m.json', 'm/home/' + m.a, 'm/home/' + m.g, 'm/home/' + m.b, 'm/home/' + m.looks[look].f].map((u) => ZT + u);
+    const t0 = performance.now();
+    await new Promise((done) => {
+      (function poll() {
+        if (seq !== openSeq) return done();
+        let st = {}; try { st = hub.state(); } catch (e) {}
+        const got = new Set(zwin.performance.getEntriesByType('resource').map((x) => x.name.split('?')[0]));
+        const ready = st.look >= 0 && st.frame > 0;
+        const pct = ready ? 100 : Math.round(need.filter((u) => got.has(u)).length / need.length * 95);
+        bar.style.width = pct + '%'; $('plPct').textContent = `Loading, ${pct}% complete`;
+        if (ready) return done();
+        if (performance.now() - t0 > 20000) { fail(new Error('no picture after 20 s; hub state ' + JSON.stringify(st))); return done(); }
+        setTimeout(poll, 100);
+      })();
+    });
+    if (seq !== openSeq || !plOpen || $('plBar').style.background) return;
+    setTimeout(() => { if (seq === openSeq) $('plLoad').hidden = true; }, 150);
   }
   function closePlayable(fromPop) {
-    if ($('pl').hidden && $('plLoad').hidden) return;
+    if (!plOpen) return;
     if (!fromPop && history.state?.ig === 'playable') return history.back();
-    openSeq++; $('pl').hidden = true; $('plLoad').hidden = true; if (cfg) cfg.pause(); $('xf').hidden = false;
+    plOpen = false; openSeq++;
+    try { if (hub) hub.unmount(); } catch (e) { console.warn('[ig-playable] unmount:', e); }
+    hub = null;
+    $('pl').classList.add('behind'); $('plLoad').hidden = true; $('xf').hidden = false;
     overlay = prevOverlay; syncVideos();
   }
   $('plX').onclick = () => closePlayable(); $('plLoadX').onclick = () => closePlayable();
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('pl').hidden || !$('plLoad').hidden) closePlayable(); else closeStory(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (plOpen) closePlayable(); else closeStory(); } });
 
   /* ---------- Explore Flicks: floating, draggable ---------- */
   (function () {
