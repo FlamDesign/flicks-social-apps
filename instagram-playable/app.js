@@ -72,14 +72,12 @@
   // a change counts once the film's sweep (0.72 s) is half way across, so the caption and a tap match what is on screen
   const beatAt = (t) => { let b = beats[0]; for (const x of beats) if (x.t <= t - 0.36) b = x; return b || { car: 'sierra', env: 'lake', mod: 'stock', col: '', label: 'Sierra 1500' }; };
   const leads = [];   // { video, kicker, ctas: [a] }
-  (function tick() {
-    for (const L of leads) {
-      const b = beatAt(L.video.currentTime);
-      if (b.label !== L.label) { L.label = b.label; if (L.kicker) L.kicker.textContent = b.label; }
-      if (b.car !== L.car) { L.car = b.car; L.ctas.forEach((a) => { a.href = storeUrl(b.car); }); }
-    }
-    requestAnimationFrame(tick);
-  })();
+  function follow(L) {
+    const b = beatAt(L.video.currentTime);
+    if (b.label !== L.label) { L.label = b.label; if (L.kicker) L.kicker.textContent = b.label; }
+    if (b.car !== L.car) { L.car = b.car; L.ctas.forEach((a) => { a.href = storeUrl(b.car); }); }
+  }
+  (function tick() { leads.forEach(follow); requestAnimationFrame(tick); })();
   function leadIn({ src, poster, tall }) {
     const wrap = document.createElement('div'); wrap.className = 'lead'; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'Tap to try');
     wrap.innerHTML = `<video src="${src}" ${poster ? `poster="${poster}"` : ''} preload="auto" muted loop playsinline></video>
@@ -87,6 +85,7 @@
       <span class="try">${IC.hand}Tap to try</span>`;
     const v = wrap.querySelector('video'); watch(v);
     const L = { video: v, kicker: wrap.querySelector('small'), ctas: [], label: '', car: '' }; leads.push(L);
+    v.addEventListener('timeupdate', () => follow(L));   // also when animation frames are paused
     wrap.addEventListener('click', () => openPlayable(beatAt(v.currentTime), v));
     return { el: wrap, L };
   }
