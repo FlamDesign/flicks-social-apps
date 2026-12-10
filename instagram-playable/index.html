@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <title>GM playable ad on Instagram</title>
+  <meta name="author" content="Flam" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="status"><span>9:41</span><span class="island"></span><span class="status-r">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+
+    <div class="app" id="app">
+      <main class="screens">
+        <!-- Home feed -->
+        <section class="screen feed" id="home" data-tab="home">
+          <header class="ig-top">
+            <span class="wordmark">Instagram<svg class="ic ic-xs down" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
+            <span class="ig-top-r">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M16.792 3.904A4.989 4.989 0 0 1 21.5 9.122c0 3.072-2.652 4.959-5.197 7.222-2.512 2.243-3.865 3.469-4.303 3.752-.477-.309-2.143-1.823-4.303-3.752C5.141 14.072 2.5 12.167 2.5 9.122a4.989 4.989 0 0 1 4.708-5.218 4.21 4.21 0 0 1 3.675 1.941c.84 1.175.98 1.763 1.12 1.763s.278-.588 1.11-1.766a4.17 4.17 0 0 1 3.679-1.938Z"/></svg>
+            </span>
+          </header>
+          <div class="tray" id="tray"></div>
+          <div class="sep"></div>
+          <div id="feedList"></div>
+          <div class="caught">You're all caught up</div>
+        </section>
+
+        <!-- Reels -->
+        <section class="screen reels" id="reels" data-tab="reels" hidden>
+          <div class="reels-top"><span>Reels<svg class="ic ic-xs down" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
+            <svg class="ic" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></svg></div>
+          <div class="reels-list" id="reelsList"></div>
+        </section>
+
+        <section class="screen blank" id="search" data-tab="search" hidden></section>
+        <section class="screen blank" id="messages" data-tab="messages" hidden></section>
+        <section class="screen blank" id="profile" data-tab="profile" hidden></section>
+      </main>
+
+      <nav class="tabs" id="tabs">
+        <button data-go="home" aria-label="Home" class="on">
+          <svg class="ic ic-l off" viewBox="0 0 24 24"><path d="M9.005 16.545a2.997 2.997 0 0 1 2.997-2.997A2.997 2.997 0 0 1 15 16.545V22h7V11.543L12 2 2 11.543V22h7.005Z"/></svg>
+          <svg class="ic ic-l onn fill" viewBox="0 0 24 24"><path d="M22 23h-6.001a1 1 0 0 1-1-1v-5.455a2.997 2.997 0 1 0-5.993 0V22a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V11.543a1.002 1.002 0 0 1 .31-.724l10-9.543a1.001 1.001 0 0 1 1.38 0l10 9.543a1.002 1.002 0 0 1 .31.724V22a1 1 0 0 1-1 1Z"/></svg>
+        </button>
+        <button data-go="reels" aria-label="Reels">
+          <svg class="ic ic-l" viewBox="0 0 24 24"><rect x="2.049" y="2.049" width="19.902" height="19.902" rx="5"/><line x1="2.049" x2="21.95" y1="7.002" y2="7.002"/><line x1="13.504" x2="16.362" y1="2.001" y2="7.002"/><line x1="7.207" x2="10.002" y1="2.11" y2="7.002"/><path class="solid" d="M9.763 17.664a.908.908 0 0 1-.454-.787V11.63a.909.909 0 0 1 1.364-.788l4.545 2.624a.909.909 0 0 1 0 1.575l-4.545 2.624a.91.91 0 0 1-.91 0Z"/></svg>
+        </button>
+        <button data-go="messages" aria-label="Messages">
+          <svg class="ic ic-l" viewBox="0 0 24 24"><line x1="22" x2="9.218" y1="3" y2="10.083"/><polygon points="11.698 20.334 22 3.001 2 3.001 9.218 10.084 11.698 20.334"/></svg>
+        </button>
+        <button data-go="search" aria-label="Search">
+          <svg class="ic ic-l" viewBox="0 0 24 24"><path d="M19 10.5A8.5 8.5 0 1 1 10.5 2a8.5 8.5 0 0 1 8.5 8.5Z"/><line x1="16.511" x2="22" y1="16.511" y2="22"/></svg>
+        </button>
+        <button data-go="profile" aria-label="Profile"><span class="me"></span></button>
+      </nav>
+
+      <!-- Story viewer -->
+      <section class="story" id="story" hidden>
+        <div class="story-bars" id="storyBars"></div>
+        <div class="story-media" id="storyMedia"></div>
+        <div class="story-h">
+          <span class="av av-32" id="storyAv"></span>
+          <div class="story-who"><b id="storyName"></b><small id="storySub"></small></div>
+          <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>
+          <button class="story-x" id="storyX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><line x1="20" x2="4" y1="4" y2="20"/><line x1="4" x2="20" y1="4" y2="20"/></svg></button>
+        </div>
+        <div class="story-prev" id="storyPrev"></div>
+        <div class="story-next" id="storyNext"></div>
+        <div class="story-f" id="storyFoot"></div>
+      </section>
+
+      <!-- Playable: loading -->
+      <section class="pl-load" id="plLoad" hidden>
+        <header class="pl-h"><button class="pl-x" id="plLoadX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><line x1="20" x2="4" y1="4" y2="20"/><line x1="4" x2="20" y1="4" y2="20"/></svg></button><span></span></header>
+        <div class="pl-load-mid">
+          <div class="pl-badge"><img src="../gm/media/logo_gm.svg" alt="General Motors"></div>
+          <b>generalmotors</b>
+          <div class="pl-bar"><i id="plBar"></i></div>
+          <small id="plPct">Loading, 0% complete</small>
+        </div>
+      </section>
+
+      <!-- Playable: the GM configurator, full screen -->
+      <section class="pl" id="pl" hidden>
+        <canvas id="cfgCanvas"></canvas>
+        <header class="pl-h over"><button class="pl-x" id="plX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><line x1="20" x2="4" y1="4" y2="20"/><line x1="4" x2="20" y1="4" y2="20"/></svg></button>
+          <div class="pl-who"><b>generalmotors</b><small>Sponsored</small></div><span class="pl-sp"></span></header>
+        <div class="cars" id="cars" role="tablist" aria-label="Choose a vehicle"></div>
+        <div class="car-name" id="carName"></div>
+        <div class="panel">
+          <div class="row"><label>Color <em id="colName"></em></label><div class="sw" id="swatches"></div></div>
+          <div class="row"><label>Modification</label><div class="mods" id="mods"></div></div>
+          <div class="row"><label>Environment</label><div class="envs" id="envs"></div></div>
+          <div class="pl-f">
+            <span class="app-ic" id="appIc"></span>
+            <div class="app-t"><b id="appName">myGMC</b><small>General Motors · Free</small></div>
+            <a class="install" id="install" href="#" target="_blank" rel="noopener">Install now</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Explore Flicks -->
+      <button class="xf" id="xf" aria-label="Explore Flicks" aria-expanded="false">Explore Flicks<svg class="ic ic-xs down" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button>
+      <div class="xf-scrim" id="xfScrim" hidden>
+        <div class="xf-menu" id="xfMenu" role="menu" aria-label="Flicks">
+          <button role="menuitem" data-place="feed">Feed</button>
+          <button role="menuitem" data-place="stories">Stories</button>
+          <button role="menuitem" data-place="reels">Reels</button>
+        </div>
+      </div>
+    </div>
+    <div class="home-ind"></div>
+  </div>
+</div>
+<script src="../gm/data.js"></script>
+<script>
+  /* Shares the GM configurator's data, renderer and clips with ../gm/ (the Facebook version). */
+  (function () {
+    const G = window.GM, up = (p) => (p && !p.startsWith('../') && !p.startsWith('http') ? '../gm/' + p : p);
+    G.cars.forEach((c) => { c.thumb = up(c.thumb); c.logo = up(c.logo); });
+    G.envs.forEach((e) => { e.thumb = up(e.thumb); });
+    G.atlas = (car) => `../gm/media/atlas_${car}.mp4`;
+    G.mask = (car) => `../gm/media/mask_${car}.mp4`;
+    /* Playable ads run under Meta's app promotion objective, so the CTA installs GM's own app for that vehicle. */
+    const apps = {
+      gmc: { name: 'myGMC', ios: 'https://apps.apple.com/us/app/mygmc/id399408958', android: 'https://play.google.com/store/apps/details?id=com.gm.gmc.nomad.ownership' },
+      chevrolet: { name: 'myChevrolet', ios: 'https://apps.apple.com/us/app/mychevrolet/id398596699', android: 'https://play.google.com/store/apps/details?id=com.gm.chevrolet.nomad.ownership' },
+    };
+    G.appFor = (carId) => (carId === 'corvette' ? apps.chevrolet : apps.gmc);
+  })();
+</script>
+<script src="../gm/engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
