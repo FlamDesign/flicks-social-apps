@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="icon" href="data:,">
+<title>Hyundai He1i · The Perfection Test · Flam Branched Flick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#3fb6ff;--blue2:#7fd4ff;--ink:#05070b;--orange:#ff6a1a}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#0b0d12;font-family:Inter,"Hyundai Sans Head",system-ui,sans-serif;color:#fff}
+  body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #stage{width:300px;height:600px;transform-origin:center center}
+  #ad{position:relative;width:300px;height:600px;overflow:hidden;background:#000;border-radius:2px;user-select:none;cursor:default;isolation:isolate}
+  .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .12s linear}
+  .vid.on{opacity:1}
+  #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+  .layer{position:absolute;inset:0;pointer-events:none;z-index:20}
+  .layer *{pointer-events:auto}
+  /* top bar */
+  #top{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:25;
+       background:linear-gradient(#000a,#0000)}
+  #logo{height:11px;opacity:.95}
+  #cta{font:600 11px/1 Inter,sans-serif;letter-spacing:.2px;color:#fff;text-decoration:none;padding:8px 11px 8px 12px;border-radius:999px;
+       background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+       display:flex;gap:6px;align-items:center;transition:transform .15s}
+  #cta:active{transform:scale(.95)}
+  #cta svg{width:9px;height:9px}
+  /* grid */
+  #grid .hl{position:absolute;left:16px;right:16px;top:64px;text-align:left}
+  .hl h1{font:800 25px/1.05 Inter,sans-serif;letter-spacing:-.6px}
+  .hl p{margin-top:7px;font:600 11px/1.2 Inter,sans-serif;color:var(--blue2);letter-spacing:1.4px;text-transform:uppercase}
+  #tiles{position:absolute;left:12px;right:12px;bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tile{position:relative;height:62px;border-radius:12px;padding:10px 11px;text-align:left;border:1px solid rgba(255,255,255,.28);
+        background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+        color:#fff;font:700 13px/1.1 Inter,sans-serif;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
+        transform:translateY(16px);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.2,1),opacity .3s,border-color .2s}
+  .show .tile{transform:none;opacity:1}
+  .show .tile:nth-child(2){transition-delay:.05s}.show .tile:nth-child(3){transition-delay:.1s}.show .tile:nth-child(4){transition-delay:.15s}
+  .tile:active{transform:scale(.96)!important}
+  .tile .ic{width:20px;height:20px;stroke:var(--blue2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .tile .st{position:absolute;right:9px;top:9px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4)}
+  .tile.done{border-color:rgba(127,212,255,.8);background:linear-gradient(160deg,rgba(63,182,255,.28),rgba(63,182,255,.06))}
+  .tile.done .st{border:none;background:var(--blue)}
+  .tile.done .st::after{content:"";position:absolute;left:6px;top:3px;width:4px;height:8px;border:solid #001;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .tile::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%)}
+  .show .tile.hint::before{animation:sheen 2.6s ease-in-out 1s infinite}
+  @keyframes sheen{0%{transform:translateX(-120%)}40%,100%{transform:translateX(120%)}}
+  #progress{position:absolute;left:12px;right:12px;bottom:158px;display:flex;align-items:center;gap:8px;font:700 10px/1 Inter,sans-serif;letter-spacing:1.4px;color:#cfe9ff;
+            opacity:0;transition:opacity .3s}
+  .show #progress{opacity:1}
+  #progress .bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+  #progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#fff);transition:width .6s cubic-bezier(.2,.9,.2,1)}
+  #reveal{position:absolute;left:12px;right:12px;bottom:14px;height:52px;border-radius:12px;border:none;cursor:pointer;
+          font:800 14px/1 Inter,sans-serif;letter-spacing:.3px;color:#001;background:linear-gradient(90deg,#fff,var(--blue2));display:none;
+          box-shadow:0 0 24px rgba(63,182,255,.6)}
+  /* branch overlay */
+  #chip{position:absolute;left:12px;top:60px;font:700 10px/1 Inter,sans-serif;letter-spacing:1.6px;text-transform:uppercase;padding:7px 10px;border-radius:999px;
+        background:rgba(0,0,0,.45);border:1px solid rgba(127,212,255,.6);color:#dff3ff;backdrop-filter:blur(8px);opacity:0;transform:translateY(-6px);transition:.35s}
+  #chip.on{opacity:1;transform:none}
+  #stamp{position:absolute;left:0;right:0;top:104px;display:flex;flex-direction:column;align-items:center;opacity:0}
+  #stamp .p{font:800 34px/1 Inter,sans-serif;letter-spacing:5px;padding:9px 16px 8px;border:3px solid #fff;border-radius:6px;color:#fff;
+            text-shadow:0 0 18px var(--blue);box-shadow:0 0 28px rgba(63,182,255,.75),inset 0 0 18px rgba(63,182,255,.5);transform:rotate(-6deg)}
+  #stamp.go{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) forwards}
+  @keyframes stamp{0%{opacity:0;transform:scale(2.2);filter:blur(8px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+  #checks{position:absolute;left:16px;right:16px;bottom:150px;list-style:none}
+  #checks li{display:flex;gap:9px;align-items:center;font:600 13px/1.2 Inter,sans-serif;margin-top:7px;opacity:0;transform:translateX(-10px);transition:.35s cubic-bezier(.2,.9,.2,1);
+             text-shadow:0 1px 8px #000}
+  #checks li.on{opacity:1;transform:none}
+  #checks li b{flex:none;width:16px;height:16px;border-radius:50%;background:var(--blue);position:relative;box-shadow:0 0 10px var(--blue)}
+  #checks li b::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #001;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  #counter{position:absolute;left:0;right:0;top:92px;text-align:center;opacity:0;transition:opacity .3s}
+  #counter.on{opacity:1}
+  #counter .n{font:800 52px/1 Inter,sans-serif;letter-spacing:-1.5px;text-shadow:0 0 22px rgba(63,182,255,.9),0 2px 14px rgba(0,0,0,.6)}
+  #counter .u{font:700 12px/1 Inter,sans-serif;letter-spacing:2px;color:var(--blue2);margin-top:4px}
+  #gleo{position:absolute;left:24px;right:24px;top:24%;height:70px;opacity:0;transition:opacity .4s}
+  #gleo.on{opacity:1}
+  #gleo canvas{width:100%;height:52px;display:block}
+  #gleo span{display:block;text-align:center;font:700 10px/1 Inter,sans-serif;letter-spacing:2px;color:#dff3ff;margin-top:4px}
+  /* performance switcher */
+  #thumbs{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px;opacity:0;transition:opacity .3s}
+  #thumbs.on{opacity:1}
+  #thumbs:not(.on),#thumbs:not(.on) *,#tapHint{pointer-events:none!important}
+  #grid{z-index:22}
+  .th{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background-size:cover;background-position:center;cursor:pointer;position:relative;opacity:.8;transition:.2s}
+  .th.act{border:3px solid #fff;opacity:1;box-shadow:0 0 14px rgba(63,182,255,.9)}
+  .th span{position:absolute;right:56px;top:50%;transform:translateY(-50%);font:700 10px/1 Inter,sans-serif;white-space:nowrap;padding:5px 7px;border-radius:6px;
+           background:rgba(0,0,0,.55);opacity:0;transition:.2s}
+  .th.act span{opacity:1}
+  #tapHint{position:absolute;right:66px;bottom:150px;font:700 10px/1.2 Inter,sans-serif;letter-spacing:1px;text-align:right;color:#dff3ff;opacity:0;transition:.3s;text-shadow:0 1px 6px #000}
+  #tapHint.on{opacity:1}
+  /* end */
+  #endL .t{position:absolute;left:16px;right:16px;top:70px}
+  #endL .t small{font:700 10px/1 Inter,sans-serif;letter-spacing:2px;color:var(--blue2)}
+  #endL .t h2{font:800 34px/1 Inter,sans-serif;letter-spacing:-1px;margin-top:8px}
+  #endL a{position:absolute;left:12px;right:12px;bottom:16px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;
+          font:800 14px/1 Inter,sans-serif;color:#001;text-decoration:none;background:linear-gradient(90deg,#fff,var(--blue2));box-shadow:0 0 24px rgba(63,182,255,.6)}
+  #endL button{position:absolute;right:12px;bottom:76px;background:none;border:none;color:#cfe9ff;font:600 11px/1 Inter,sans-serif;cursor:pointer;text-decoration:underline}
+  .fadein{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.2,1)}
+  .fadein.on{opacity:1;transform:none}
+  #mute{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);backdrop-filter:blur(10px);
+        display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+  #topR{display:flex;gap:7px;align-items:center}
+  #mute svg{width:14px;height:14px;fill:#fff}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage"><div id="ad" class="ingrid">
+  <div id="vids"></div>
+  <canvas id="fx" width="600" height="1200"></canvas>
+
+  <div id="top">
+    <img id="logo" src="assets/hyundai_logo_white.svg" alt="Hyundai">
+    <div id="topR"><div id="mute" title="Sound"><svg id="mi" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2"/></svg></div>
+    <a id="cta" href="https://www.hyundai.com/in/en/find-a-car/electric" target="_blank" rel="noopener">Explore He1i
+      <svg viewBox="0 0 10 10"><path d="M3 1l4 4-4 4" stroke="#fff" stroke-width="1.8" fill="none"/></svg></a></div>
+  </div>
+
+  <div id="grid" class="layer show">
+    <div class="hl"><h1>What makes<br>the perfect EV?</h1><p>Put He1i to the test</p></div>
+    <div id="progress"><span id="ptxt">0/4 PASSED</span><div class="bar"><i id="pbar"></i></div></div>
+    <div id="tiles">
+      <button class="tile hint" data-b="design"><svg class="ic" viewBox="0 0 24 24"><path d="M3 15l3-5h9l4 5v3H3z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg>Design<i class="st"></i></button>
+      <button class="tile hint" data-b="performance"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12"/><circle cx="12" cy="18" r="3"/><path d="M15 6h3M15 9h3M15 12h2"/></svg>Performance<i class="st"></i></button>
+      <button class="tile hint" data-b="battery"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M11 9l-2 3h4l-2 3"/></svg>Battery<i class="st"></i></button>
+      <button class="tile hint" data-b="technology"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="11" rx="2"/><path d="M8 11.5h1M11 10v3M14 9v5M17 11v1"/></svg>Technology<i class="st"></i></button>
+    </div>
+    <button id="reveal">Reveal He1i&nbsp;&nbsp;›</button>
+  </div>
+
+  <div id="branchL" class="layer hide">
+    <div id="chip">Design test</div>
+    <div id="counter"><div class="n"><span id="km">0</span></div><div class="u">KM RANGE</div></div>
+    <div id="gleo"><canvas id="wave" width="500" height="104"></canvas><span>GLEO AI · LISTENING</span></div>
+    <div id="stamp"><div class="p">PASSED</div></div>
+    <ul id="checks"></ul>
+    <div id="tapHint">Change the<br>extreme ›</div>
+    <div id="thumbs">
+      <div class="th act" data-v="0" style="background-image:url(assets/th_cold.webp)"><span>−35°C</span></div>
+      <div class="th" data-v="1" style="background-image:url(assets/th_heat.webp)"><span>+50°C</span></div>
+      <div class="th" data-v="2" style="background-image:url(assets/th_rain.webp)"><span>Monsoon</span></div>
+    </div>
+  </div>
+
+  <div id="endL" class="layer hide">
+    <div class="t fadein" id="endT"><small>4/4 TESTS PASSED</small><h2>EV.<br>Perfected.</h2></div>
+    <button id="again" class="fadein">Replay the tests</button>
+    <a class="fadein" id="endCta" href="https://www.hyundai.com/in/en/find-a-car/electric" target="_blank" rel="noopener">Explore He1i ›</a>
+  </div>
+
+</div></div>
+
+<script>
+/* ---------------- config ---------------- */
+const V = 'v/';            // clip folder
+const NODES = {
+  grid:        {src:['grid.mp4'], loop:true},
+  design:      {src:['design.mp4'], chip:'Design test', pass:4.6, hold:1.2,
+                checks:['Authentic SUV design','Bold, muscular stance','Tough, rugged contours']},
+  performance: {src:['perf_cold.mp4','perf_heat.mp4','perf_rain.mp4'], chip:'Performance test', pass:5.0, hold:0.7, thumbs:true,
+                checks:['Extreme cold: −35°C','Extreme heat: +50°C','Built for every road']},
+  battery:     {src:['battery.mp4'], chip:'Battery test', pass:4.9, hold:1.0, counter:{from:2.9,to:4.7,max:500},
+                checks:['400V E-GMP platform','42 / 49 kWh battery','Up to 500 km range']},
+  technology:  {src:['technology.mp4'], chip:'Technology test', pass:4.7, hold:0.9, gleo:{from:2.6},
+                checks:['Pleos Connect','Gleo AI assistant','Dual-display cockpit']},
+  end:         {src:['end.mp4'], endAt:2.6, hold:2.2}
+};
+const HOLD = 1.4;   // seconds looped at the end of a branch while the grid returns
+
+/* ---------------- state ---------------- */
+const ad=document.getElementById('ad'), vids=document.getElementById('vids');
+const passed=new Set(); let cur=null, curVids=[], active=0, muted=true, raf=0;
+const $=id=>document.getElementById(id);
+
+/* ---------------- audio (WebAudio, unlocked on first tap) ---------------- */
+let actx=null, bufs={}, music=null, musicGain=null;
+const SFX={whoosh:'a/whoosh.mp3', stamp:'a/stamp.mp3', tick:'a/tick.mp3', reveal:'a/reveal.mp3', tap:'a/tap.mp3'};
+async function loadBuf(u){try{const r=await fetch(u);return await actx.decodeAudioData(await r.arrayBuffer())}catch(e){return null}}
+async function initAudio(){
+  if(actx) return; actx=new (window.AudioContext||window.webkitAudioContext)();
+  musicGain=actx.createGain(); musicGain.gain.value=0; musicGain.connect(actx.destination);
+  const [m,...rest]=await Promise.all([loadBuf('a/music.mp3'),...Object.values(SFX).map(loadBuf)]);
+  Object.keys(SFX).forEach((k,i)=>bufs[k]=rest[i]);
+  if(m){music=actx.createBufferSource(); music.buffer=m; music.loop=true; music.connect(musicGain); music.start();}
+  setMute(false);
+}
+function sfx(k,g=0.9){ if(!actx||muted||!bufs[k]) return; const s=actx.createBufferSource(), gn=actx.createGain(); gn.gain.value=g; s.buffer=bufs[k]; s.connect(gn); gn.connect(actx.destination); s.start(); }
+function setMute(m){ muted=m; if(musicGain) musicGain.gain.setTargetAtTime(m?0:0.55, actx.currentTime, .15);
+  $('mi').innerHTML = m ? '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2"/>'
+                        : '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8M18.5 5.5a8.5 8.5 0 010 13" stroke="#fff" stroke-width="2" fill="none"/>'; }
+$('mute').addEventListener('click',e=>{e.stopPropagation(); if(!actx) initAudio(); else setMute(!muted);});
+
+/* ---------------- video helpers ---------------- */
+function mkVideo(src){ const v=document.createElement('video'); v.className='vid'; v.src=V+src; v.muted=true; v.playsInline=true;
+  v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload='auto'; vids.appendChild(v); return v; }
+function ready(v){ return v.readyState>=3 ? Promise.resolve() : new Promise(r=>{ const f=()=>{v.removeEventListener('canplay',f);r()}; v.addEventListener('canplay',f); setTimeout(r,2500); }); }
+
+/* ---------------- premium transition: electric light sweep + flash + punch-in ---------------- */
+const fx=$('fx'), g=fx.getContext('2d');
+function sweep(ms=520){
+  return new Promise(res=>{
+    const t0=performance.now(); let mid=false;
+    const W=fx.width,H=fx.height;
+    function f(t){
+      const p=Math.min(1,(t-t0)/ms); g.clearRect(0,0,W,H);
+      const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      const x=-W*0.8+e*W*2.6;                 // diagonal streak position
+      g.save(); g.translate(x,H/2); g.rotate(-0.42);
+      const grd=g.createLinearGradient(-260,0,260,0);
+      grd.addColorStop(0,'rgba(63,182,255,0)'); grd.addColorStop(.42,'rgba(63,182,255,.55)');
+      grd.addColorStop(.5,'rgba(255,255,255,1)'); grd.addColorStop(.58,'rgba(63,182,255,.55)'); grd.addColorStop(1,'rgba(63,182,255,0)');
+      g.globalCompositeOperation='lighter'; g.fillStyle=grd; g.fillRect(-260,-H*1.4,520,H*2.8);
+      g.fillStyle='rgba(255,255,255,.95)'; g.fillRect(-6,-H*1.4,12,H*2.8);
+      g.restore();
+      // the covered side goes dark so the cut is hidden under the streak
+      const flash=Math.max(0,1-Math.abs(p-.5)*5); g.fillStyle=`rgba(200,235,255,${flash*0.55})`; g.fillRect(0,0,W,H);
+      if(!mid && p>=.5){ mid=true; res(); }
+      if(p<1) requestAnimationFrame(f); else g.clearRect(0,0,W,H);
+    }
+    requestAnimationFrame(f);
+  });
+}
+function punch(vs){ vs.forEach(v=>{ v.animate([{transform:'scale(1.12)',filter:'blur(6px) brightness(1.5)'},{transform:'scale(1)',filter:'blur(0) brightness(1)'}],{duration:620,easing:'cubic-bezier(.2,.9,.2,1)'}); }); }
+
+/* ---------------- node playback ---------------- */
+let holdHandler=null;
+async function go(name){
+  const n=NODES[name]; cancelAnimationFrame(raf);
+  // build new videos (only now: nothing loads before the tap)
+  const nv=n.src.map(mkVideo); nv.forEach(v=>{v.loop=!!n.loop;});
+  sfx('whoosh', .8);
+  const sw=sweep(); await Promise.all([sw, ...nv.map(ready)]);
+  // swap
+  curVids.forEach(v=>{v.pause(); v.remove();}); curVids=nv; cur=name; active=0;
+  nv.forEach((v,i)=>{ v.currentTime=0; v.play().catch(()=>{}); if(i===0) v.classList.add('on'); });
+  punch(nv);
+  layoutFor(name);
+}
+function layoutFor(name){
+  const n=NODES[name];
+  ad.classList.toggle('ingrid', name==='grid');
+  $('grid').classList.toggle('hide', name!=='grid'); $('grid').classList.remove('show');
+  $('branchL').classList.toggle('hide', !n.chip);
+  $('endL').classList.toggle('hide', name!=='end');
+  ['chip','counter','gleo','thumbs','tapHint'].forEach(id=>$(id).classList.remove('on'));
+  $('stamp').classList.remove('go'); $('stamp').style.opacity=0; $('checks').innerHTML=''; $('checks').style.opacity=1;
+  document.querySelectorAll('.fadein').forEach(e=>e.classList.remove('on'));
+  if(name==='grid'){ requestAnimationFrame(()=>$('grid').classList.add('show')); updateGrid(); return; }
+  if(name==='end'){ tickEnd(); return; }
+  $('chip').textContent=n.chip; setTimeout(()=>$('chip').classList.add('on'),250);
+  if(n.thumbs){ setTimeout(()=>{$('thumbs').classList.add('on'); $('tapHint').classList.add('on');},500); setThumb(0); }
+  n.checks.forEach(c=>{ const li=document.createElement('li'); li.innerHTML='<b></b>'+c; $('checks').appendChild(li); });
+  tickBranch();
+}
+function tickBranch(){
+  const n=NODES[cur], v=curVids[active]; if(!v) return;
+  const t=v.currentTime, d=v.duration||6;
+  if(n.thumbs){ curVids.forEach((x,k)=>{ if(k!==active){ if(x.paused) x.play().catch(()=>{}); if(Math.abs(x.currentTime-t)>0.1) x.currentTime=t; } }); }
+  if(n.counter && t<n.pass){ const c=n.counter; if(t>=c.from){ $('counter').classList.add('on'); const p=Math.min(1,(t-c.from)/(c.to-c.from)); $('km').textContent=Math.round(c.max*(1-Math.pow(1-p,3))); } }
+  if(n.gleo && t>=n.gleo.from && t<n.pass){ $('gleo').classList.add('on'); drawWave(t); }
+  if(t>=n.pass && !$('stamp').classList.contains('go')){
+    $('stamp').classList.add('go'); sfx('stamp',1); $('tapHint').classList.remove('on'); $('gleo').classList.remove('on'); $('counter').classList.remove('on');
+    [...$('checks').children].forEach((li,i)=>setTimeout(()=>{li.classList.add('on'); sfx('tick',.5);},260+i*140));
+    if(!passed.has(cur)){ passed.add(cur); }
+  }
+  // end of branch: loop the last HOLD seconds on every synced video, bring the grid back over it
+  if(d && t>=d-0.06){
+    curVids.forEach(x=>{ x.currentTime=Math.max(0,d-(n.hold||HOLD)); x.play().catch(()=>{}); });
+    if(!$('grid').classList.contains('show')) showGridOver();
+  }
+  raf=requestAnimationFrame(tickBranch);
+}
+function showGridOver(){
+  // branch keeps playing its hold loop underneath; tiles return
+  $('thumbs').classList.remove('on'); $('counter').classList.remove('on'); $('checks').style.transition='opacity .3s'; $('checks').style.opacity=0;
+  $('grid').classList.remove('hide'); ad.classList.add('ingrid');
+  $('grid').querySelector('.hl').style.opacity=0;
+  requestAnimationFrame(()=>$('grid').classList.add('show')); updateGrid();
+}
+function updateGrid(){
+  document.querySelectorAll('.tile').forEach(t=>{ const d=passed.has(t.dataset.b); t.classList.toggle('done',d); t.classList.toggle('hint',!d); });
+  const k=passed.size; $('ptxt').textContent=k+'/4 PASSED'; $('pbar').style.width=(k*25)+'%';
+  $('progress').style.visibility = k? 'visible':'hidden';
+  const all=k===4; $('tiles').classList.toggle('hide',all); $('reveal').style.display=all?'block':'none';
+  $('grid').querySelector('.hl').style.opacity = (cur==='grid'||cur===null)?1:0;
+}
+function tickEnd(){
+  const v=curVids[0]; const n=NODES.end;
+  if(v && v.currentTime>=n.endAt){ document.querySelectorAll('#endL .fadein').forEach((e,i)=>setTimeout(()=>e.classList.add('on'),i*160)); }
+  if(v && v.duration && v.currentTime>=v.duration-0.06){ v.currentTime=Math.max(0,v.duration-(n.hold||HOLD)); v.play(); }
+  raf=requestAnimationFrame(tickEnd);
+}
+
+/* Gleo AI waveform */
+const wv=$('wave'), wg=wv.getContext('2d');
+function drawWave(t){
+  const W=wv.width,H=wv.height; wg.clearRect(0,0,W,H); wg.globalCompositeOperation='lighter';
+  for(let k=0;k<3;k++){ wg.beginPath();
+    for(let x=0;x<=W;x+=4){ const e=Math.sin(Math.PI*x/W); const y=H/2+Math.sin(x*0.035+t*(6+k*2)+k)*e*(18-k*5)*(0.7+0.3*Math.sin(t*3+k)); x?wg.lineTo(x,y):wg.moveTo(x,y); }
+    wg.strokeStyle=['rgba(127,212,255,.95)','rgba(63,182,255,.7)','rgba(255,255,255,.6)'][k]; wg.lineWidth=[3,2,1.5][k]; wg.shadowColor='#3fb6ff'; wg.shadowBlur=12; wg.stroke(); }
+}
+
+/* performance switcher: all three play in sync, switching only swaps visibility */
+function setThumb(i){
+  if(cur!=='performance') return; active=i;
+  document.querySelectorAll('.th').forEach(t=>t.classList.toggle('act',+t.dataset.v===i));
+  const t0=curVids[0].currentTime; curVids.forEach((v,k)=>{ if(Math.abs(v.currentTime-t0)>0.08) v.currentTime=t0; v.classList.toggle('on',k===i); });
+}
+document.querySelectorAll('.th').forEach(t=>t.addEventListener('click',e=>{e.stopPropagation(); sfx('tap',.6); setThumb(+t.dataset.v);}));
+
+/* taps */
+document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',e=>{ e.stopPropagation(); initAudio(); go(t.dataset.b); }));
+$('reveal').addEventListener('click',e=>{ e.stopPropagation(); initAudio(); sfx('reveal',1); go('end'); });
+$('again').addEventListener('click',e=>{ e.stopPropagation(); passed.clear(); go('grid'); });
+['cta','endCta'].forEach(id=>$(id).addEventListener('click',e=>e.stopPropagation()));
+
+/* fit the 300x600 unit into whatever frame it is shown in (embed stays 300x600) */
+function fit(){ const s=Math.min(innerWidth/300, innerHeight/600); $('stage').style.transform= (new URLSearchParams(location.search).has('embed')||s<=1)?'none':`scale(${Math.min(s,1.6)})`; }
+addEventListener('resize',fit); fit();
+
+/* autoplay the grid loop, muted */
+(async()=>{ const v=mkVideo(NODES.grid.src[0]); v.loop=true; await ready(v); v.play().catch(()=>{}); v.classList.add('on'); curVids=[v]; cur='grid'; layoutFor('grid'); })();
+</script>
+</body>
+</html>
