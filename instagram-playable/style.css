@@ -155,7 +155,7 @@ a { color: inherit; }
 .pl-bar i { display: block; height: 100%; width: 0; background: #fff; transition: width .09s linear; }
 .pl-stage { position: relative; flex: 1; min-height: 0; background: #000; }
 .pl-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
-.pl-x.over { position: absolute; z-index: 2; top: 6px; left: 4px; color: #fff; filter: drop-shadow(0 1px 4px #0009); }
+.pl-x.over { position: absolute; z-index: 2; top: 6px; left: 10px; width: 44px; height: 44px;   /* where the Flick's own back arrow sits */  color: #fff; filter: drop-shadow(0 1px 4px #0009); }
 .pl-f { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: #121212; border-top: 1px solid var(--sep); }
 .app-ic { width: 44px; height: 44px; flex: none; border-radius: 11px; background: #fff url(media/zara_b.png) center/84% no-repeat; box-shadow: inset 0 0 0 1px #0002; }
 .app-t { flex: 1; min-width: 0; line-height: 17px; }
