@@ -117,11 +117,20 @@ a { color: inherit; }
 .reel .try { bottom: auto; top: 46%; }
 
 /* ---------- Stories ---------- */
-.story { position: absolute; inset: 0; z-index: 60; background: #000; user-select: none; -webkit-user-select: none; }
+.story { position: absolute; inset: 0; z-index: 60; user-select: none; -webkit-user-select: none; touch-action: none; overflow: hidden; }
+/* Moving between accounts turns the story like a cube, as in the earlier Instagram demo: perspective 1200, 260 ms ease-out. */
+.story-bd { position: absolute; inset: 0; background: #000; }
+.story-sheet { position: absolute; inset: 0; overflow: hidden; perspective: 1200px; transform-origin: 50% 100%; }
+.story-face, .story-nb { position: absolute; inset: 0; overflow: hidden; background: #000; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.story-nb { pointer-events: none; }
+.story-nb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.story-nb .story-h { top: 20px; }
+.story-nb .lead-copy { z-index: 2; }
+.story.dragging .story-face::after { content: ""; position: absolute; inset: 0; z-index: 9; }
 .story-media { position: absolute; inset: 0; }
 .story-media img, .story-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.story-media::before { content: ""; position: absolute; inset: 0 0 auto; height: 130px; background: linear-gradient(#0008, #0000); z-index: 1; pointer-events: none; }
-.story-media::after { content: ""; position: absolute; inset: auto 0 0; height: 220px; background: linear-gradient(#0000, #000a); z-index: 1; pointer-events: none; }
+.story-media::before, .story-nb::before { content: ""; position: absolute; inset: 0 0 auto; height: 130px; background: linear-gradient(#0008, #0000); z-index: 1; pointer-events: none; }
+.story-media::after, .story-nb::after { content: ""; position: absolute; inset: auto 0 0; height: 220px; background: linear-gradient(#0000, #000a); z-index: 1; pointer-events: none; }
 .story-bars { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 5; display: flex; gap: 3px; }
 .story-bars span { flex: 1; height: 2px; border-radius: 1px; background: #ffffff59; overflow: hidden; }
 .story-bars i { display: block; height: 100%; width: 0; background: #fff; }
@@ -302,3 +311,4 @@ a { color: inherit; }
 .xf-menu button:hover { background: var(--sep); }
 
 @media (max-width: 360px) { .install { padding: 10px 14px; font-size: 13px; } .lead-copy b { font-size: 26px; } }
+.story img { -webkit-user-drag: none; user-drag: none; }

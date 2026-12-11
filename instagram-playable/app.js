@@ -197,26 +197,106 @@
   let clockLast = performance.now();
   (function storyClock(now) {
     now = now || performance.now();
-    if (storyAt >= 0 && !$('story').hidden && overlay === 1) {
+    if (storyAt >= 0 && !$('story').hidden && overlay === 1 && !storyBusy()) {
       const s = STORY_SEQ[storyAt], bar = $('storyBars').querySelector('i');
       if (s.ad) { const v = storyLead?.L.video; if (bar && v && v.duration) bar.style.width = (v.currentTime / v.duration * 100) + '%'; }
-      else { const p = (now - storyT0) / STORY_MS; if (bar) bar.style.width = Math.min(100, p * 100) + '%'; if (p >= 1) stepStory(1); }
+      else { const p = (now - storyT0) / STORY_MS; if (bar) bar.style.width = Math.min(100, p * 100) + '%'; if (p >= 1) turn(1); }
     } else storyT0 += now - clockLast;   // paused (playable open on top): the story timer waits
     clockLast = now;
     requestAnimationFrame(storyClock);
   })();
   function dropStoryLead() { if (!storyLead) return; const k = leads.indexOf(storyLead.L); if (k >= 0) leads.splice(k, 1); seen.delete(storyLead.L.video); io.unobserve(storyLead.L.video); storyLead.L.video.pause(); storyLead = null; }
-  function openStory(i) { storyAt = i; $('story').hidden = false; overlay = 1; pushNav('story'); renderStory(); window.__placeXf && window.__placeXf(); }
+  function openStory(i) { storyAt = i; $('story').hidden = false; overlay = 1; pushNav('story'); cube(0, false); renderStory(); window.__placeXf && window.__placeXf(); }
   function stepStory(d) { const n = storyAt + d; if (n < 0) { storyT0 = performance.now(); return; } if (n >= STORY_SEQ.length) return closeStory(); storyAt = n; renderStory(); }
-  function closeStory(fromPop) { if ($('story').hidden) return; if (!fromPop && history.state?.ig === 'story') return history.back(); $('story').hidden = true; storyAt = -1; overlay = 0; dropStoryLead(); $('storyMedia').innerHTML = ''; document.querySelector('.story-tap')?.remove(); syncVideos(); window.__placeXf && window.__placeXf(); }
-  $('storyPrev').onclick = () => stepStory(-1);
-  $('storyNext').onclick = () => stepStory(1);
+  function closeStory(fromPop) { if ($('story').hidden) return; if (!fromPop && history.state?.ig === 'story') return history.back(); $('story').hidden = true; storyAt = -1; overlay = 0; dropStoryLead(); $('storyMedia').innerHTML = ''; document.querySelector('.story-tap')?.remove(); cube(0, false); sheet(0, false, false); syncVideos(); window.__placeXf && window.__placeXf(); }
+
+  /* Moving between stories, ported from the earlier Instagram demo (source/instagram, Stories.tsx):
+     drag sideways and the story turns like a cube onto the next or previous account (perspective 1200, 260 ms ease-out,
+     a turn completes past 22% of the width, a pull past the first story only gives a little); pull down past 110 px and the
+     story shrinks back to the feed. A tap on the edges or the story running out turns the same cube. */
+  const STILL = { zara: 'media/story_zara.jpg', gm: 'media/story_gm.jpg' };
+  let gx = 0, gy = 0, gAnim = false, gLeaving = false, gNb = -1;
+  const storyW = () => $('story').offsetWidth || 390, storyH = () => $('story').offsetHeight || 844;
+  function nbFace(i) {
+    const s = STORY_SEQ[i], el = document.createElement('div'); el.className = 'story-nb'; el.id = 'storyNb';
+    const ad = s.ad, name = ad ? (ad === 'gm' ? 'generalmotors' : 'zara') + VERIFIED : `${s.u}<em>${s.t}</em>`;
+    el.innerHTML = `<img src="${ad ? STILL[ad] : s.img}" alt="">` +
+      (ad === 'gm' ? `<div class="lead-copy" style="top:70px"><b>Configure your car.</b><small>${beatAt(0).label}</small></div>` : '') +
+      `<div class="story-bars"><span><i></i></span></div><div class="story-h"><span class="av av-32 ${ad ? (ad === 'gm' ? 'av-gm' : 'av-zara') : ''}" style="${ad ? '' : `background-image:url('${s.av}')`}"></span>` +
+      `<div class="story-who"><b>${name}</b>${ad ? '<small>Sponsored</small>' : ''}</div></div>` +
+      (ad ? '<div class="story-f"><span class="pill">Install now</span></div>' : `<div class="story-f"><span class="msg">Send message</span>${IC.heart}${IC.share}</div>`);
+    return el;
+  }
+  function cube(dx, anim) {
+    gx = dx;
+    const W = storyW(), a = dx / W * 90, tr = anim ? 'transform 260ms ease-out' : 'none';
+    const face = $('storyFace');
+    face.style.transition = tr;
+    face.style.transformOrigin = dx < 0 ? '100% 50%' : '0% 50%';
+    face.style.transform = dx ? `translateX(${dx}px) rotateY(${a}deg)` : '';
+    const want = dx < 0 ? storyAt + 1 : dx > 0 ? storyAt - 1 : -1;
+    const ok = want >= 0 && want < STORY_SEQ.length;
+    if (!ok || want !== gNb) { $('storyNb')?.remove(); gNb = -1; }
+    if (!ok) return;
+    if (gNb !== want) { $('storySheet').insertBefore(nbFace(want), face); gNb = want; }
+    const nb = $('storyNb');
+    nb.style.transition = tr;
+    nb.style.transformOrigin = dx < 0 ? '0% 50%' : '100% 50%';
+    nb.style.transform = `translateX(${dx < 0 ? W + dx : dx - W}px) rotateY(${dx < 0 ? a + 90 : a - 90}deg)`;
+  }
+  function sheet(dy, anim, leaving) {
+    gy = dy; gLeaving = leaving;
+    const H = storyH(), pull = leaving ? 1 : Math.min(1, dy / H), t = anim ? 'transform 220ms ease-out, opacity 220ms ease-out' : 'none';
+    const sh = $('storySheet'), bd = $('storyBd');
+    sh.style.transition = t; bd.style.transition = anim ? 'opacity 220ms ease-out' : 'none';
+    sh.style.borderRadius = dy || leaving ? '18px' : '';
+    sh.style.opacity = leaving ? 0 : '';
+    sh.style.transform = leaving ? `translateY(${H * 0.6}px) scale(0.5)` : dy ? `translateY(${dy}px) scale(${1 - pull * 0.35})` : '';
+    bd.style.opacity = leaving ? 0 : 1 - Math.min(1, pull * 1.6);
+  }
+  const quick = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // turn to the next (dir 1) or previous (dir -1) account, finishing from wherever a drag left the cube
+  function turn(dir) {
+    const n = storyAt + dir;
+    if (n < 0) { storyT0 = performance.now(); return cube(0, gx !== 0) ; }
+    if (n >= STORY_SEQ.length || quick()) { cube(0, false); return stepStory(dir); }
+    gAnim = true;
+    if (!gx) { cube(-dir, false); void $('storyFace').offsetWidth; }   // put the neighbour in place before it turns
+    cube(-dir * storyW(), true);
+    setTimeout(() => { gAnim = false; cube(0, false); stepStory(dir); }, 260);
+  }
+  $('storyPrev').onclick = () => { if (!gAnim) turn(-1); };
+  $('storyNext').onclick = () => { if (!gAnim) turn(1); };
   $('storyX').onclick = () => closeStory();
-  // pull down to close, as on Instagram
-  (function () { let y0 = null; const s = $('story');
-    s.addEventListener('pointerdown', (e) => { y0 = e.clientY; });
-    s.addEventListener('pointerup', (e) => { if (y0 !== null && e.clientY - y0 > 110) closeStory(); y0 = null; });
+  (function () {
+    const st = $('story'); let d = null, swallow = false;
+    st.addEventListener('pointerdown', (e) => { if (gAnim || e.target.closest('.story-x, .pill')) return; d = { x: e.clientX, y: e.clientY, moved: false, axis: null, id: e.pointerId }; });
+    st.addEventListener('pointermove', (e) => {
+      if (!d || e.pointerId !== d.id) return;
+      const m = e.clientX - d.x, v = e.clientY - d.y;
+      if (!d.moved && Math.abs(m) < 8 && Math.abs(v) < 8) return;
+      if (!d.moved) {
+        if (Math.abs(v) > Math.abs(m) && v < 0) { d = null; return; }   // an upward drag is not a gesture here
+        d.moved = true; d.axis = Math.abs(v) > Math.abs(m) ? 'y' : 'x'; st.setPointerCapture(e.pointerId); st.classList.add('dragging');
+      }
+      if (d.axis === 'y') sheet(Math.max(0, v), false, false); else cube(storyAt === 0 && m > 0 ? m * 0.25 : m, false);
+    });
+    const release = () => {
+      const g = d; d = null; st.classList.remove('dragging');
+      if (!g?.moved) return;
+      swallow = true; setTimeout(() => { swallow = false; }, 50);
+      if (g.axis === 'y') {
+        if (gy > 110) { sheet(gy, true, true); setTimeout(() => closeStory(), quick() ? 0 : 220); return; }
+        sheet(0, true, false); return;
+      }
+      const dir = gx < 0 ? 1 : -1;
+      if (Math.abs(gx) > storyW() * 0.22 && (dir === 1 || storyAt > 0)) turn(dir);
+      else { gAnim = true; cube(0, true); setTimeout(() => { gAnim = false; cube(0, false); }, 260); }
+    };
+    st.addEventListener('pointerup', release); st.addEventListener('pointercancel', release);
+    st.addEventListener('click', (e) => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
   })();
+  const storyBusy = () => gAnim || gx !== 0 || gy !== 0 || gLeaving;
 
   /* ---------- reels ---------- */
   function reelItem(r) {
