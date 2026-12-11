@@ -1,7 +1,7 @@
 /* Instagram with playable ads in the three placements Meta lists for them: Feed, Stories and Reels. Each shows a lead-in
    video with Meta's "Tap to try" prompt and an Install now CTA; a tap opens the playable full screen.
    Two brands: Zara (Feed, Reels and a story), whose playable is the Zara Tops Flick (flam-links/zara-tops, same site,
-   mounted unchanged in a frame through its own Hub.mount), and GM (a story), whose playable is the GM configurator
+   mounted unchanged in a frame through its own Hub.mount), and GM (a story and a reel), whose playable is the GM configurator
    (data, renderer and clips shared with ../gm/). Playable ads run only under Meta's app promotion objective, so Install
    now opens each brand's app in the App Store or Google Play. Messages, Search and Profile are plain Instagram screens. */
 (function () {
@@ -53,11 +53,17 @@
     { u: 'emma.r', av: AV(45), photos: [U('photo-1494790108377-be9c29b29330'), U('photo-1438761681033-6461ffad8d80'), U('photo-1534528741775-53994a69daeb')], cap: 'photo dump from the weekend 📸', likes: 356, comments: 22, t: '10 hours ago', by: 'alex.morgan' },
   ];
   const REELS = [
-    { ad: true },
+    { ad: 'zara' },
+    { ad: 'gm' },
     { u: 'wanderlust.films', av: AV(5), video: MX(15169), cap: 'this place is unreal 🌊', likes: 210400, comments: 1840, audio: 'Original audio' },
     { u: 'biscuit.the.corgi', av: U('photo-1543466835-00a7907e9de1', 150), video: MX(1476), cap: 'zoomies at 7am are a lifestyle 🐶💨', likes: 30244, comments: 640, audio: 'biscuit.the.corgi · Original audio' },
   ];
   const AD = { likes: 24700, comments: 386, caption: 'Tops, straight off the runway. Twelve looks, one walk.' };
+  // per-brand details for the sponsored reels
+  const REEL_AD = {
+    zara: { user: 'zara', av: 'av-zara', sq: "background:#fff url('media/zara_b.png') center/86% no-repeat", likes: AD.likes, comments: AD.comments, caption: AD.caption },
+    gm: { user: 'generalmotors', av: 'av-gm', sq: "background:#fff url('../gm/media/logo_gm.svg') center/66% no-repeat", likes: 18400, comments: 512, caption: 'Three icons. Every colour, every build, every road. Make yours right here.' },
+  };
 
   /* ---------- video playback: only what is on screen and not covered plays ---------- */
   const seen = new Map();   // video -> visible ratio
@@ -216,16 +222,17 @@
   function reelItem(r) {
     const el = document.createElement('div'); el.className = 'reel';
     let L = null;
-    if (r.ad) {
-      el.dataset.place = 'reels';
-      const li = leadIn(); L = li.L; el.appendChild(li.el);
+    const ad = r.ad ? REEL_AD[r.ad] : null;
+    if (ad) {
+      if (r.ad === 'zara') el.dataset.place = 'reels';
+      const li = leadIn(r.ad, 56); L = li.L; el.appendChild(li.el);
     } else { const v = document.createElement('video'); v.src = r.video; v.preload = 'metadata'; watch(v); el.appendChild(v); }
-    const likes = r.ad ? AD.likes : r.likes, comments = r.ad ? AD.comments : r.comments;
+    const likes = ad ? ad.likes : r.likes, comments = ad ? ad.comments : r.comments;
     el.insertAdjacentHTML('beforeend', `<div class="shade"></div>
       <div class="rail"><button class="lk" aria-label="Like">${IC.heart}<span>${fmt(likes)}</span></button><button aria-label="Comment">${IC.comment}<span>${fmt(comments)}</span></button><button aria-label="Share">${IC.share.replace('style="width:22px;height:22px"', '')}<span>${fmt(Math.round(likes / 40))}</span></button><button aria-label="More">${IC.more.replace('style="width:20px;height:20px"', '')}</button>
-        <span class="sq" style="${r.ad ? "background:#fff url('media/zara_b.png') center/86% no-repeat" : `background-image:url('${r.av}')`}"></span></div>
-      <div class="rcap"><div class="u"><span class="av av-32 ${r.ad ? 'av-zara' : ''}" style="${r.ad ? '' : `background-image:url('${r.av}')`}"></span><span style="display:flex;align-items:center;gap:4px">${r.ad ? 'zara' + VERIFIED : r.u}</span><button class="follow">Follow</button></div>
-        <div class="c">${r.ad ? AD.caption : r.cap}</div>${r.ad ? '<div class="s">Sponsored</div>' : `<div class="a">♫ ${r.audio}</div>`}</div>`);
+        <span class="sq" style="${ad ? ad.sq : `background-image:url('${r.av}')`}"></span></div>
+      <div class="rcap"><div class="u"><span class="av av-32 ${ad ? ad.av : ''}" style="${ad ? '' : `background-image:url('${r.av}')`}"></span><span style="display:flex;align-items:center;gap:4px">${ad ? ad.user + VERIFIED : r.u}</span><button class="follow">Follow</button></div>
+        <div class="c">${ad ? ad.caption : r.cap}</div>${r.ad ? '<div class="s">Sponsored</div>' : `<div class="a">♫ ${r.audio}</div>`}</div>`);
     if (r.ad) el.querySelector('.rcap').appendChild(ctaBar(L));
     const fb = el.querySelector('.follow'); fb.onclick = (e) => { e.stopPropagation(); const on = fb.textContent === 'Follow'; fb.textContent = on ? 'Following' : 'Follow'; };
     const lk = el.querySelector('.lk'); lk.onclick = (e) => { e.stopPropagation(); const s = lk.querySelector('svg'); s.classList.toggle('liked'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); lk.querySelector('span').textContent = fmt(likes + (s.classList.contains('liked') ? 1 : 0)); };
@@ -237,12 +244,12 @@
   const SVG_REEL = '<svg class="badge" viewBox="0 0 24 24"><path d="M2 7h20M8.5 2l2.5 5M14.5 2l2.5 5"/><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M9.5 10.5v6l5.2-3Z"/></svg>';
   const SVG_MULTI = '<svg class="badge" viewBox="0 0 24 24"><path d="M7 2h11a4 4 0 0 1 4 4v11h-2V6a2 2 0 0 0-2-2H7Z"/><rect x="2" y="7" width="15" height="15" rx="3"/></svg>';
   const EXPLORE = [
-    { img: 'photo-1507525428034-b723cf961d3e', reel: 1, tall: true, q: 'beach' },
+    { img: 'photo-1507525428034-b723cf961d3e', reel: 2, tall: true, q: 'beach' },
     { img: 'photo-1495474472287-4d71bcdd2085', u: 'morning.brew', av: AV(14), cap: 'pour-over sunday ☕', likes: 1840, q: 'coffee' },
     { img: 'photo-1506744038136-46273834b3fb', u: 'trailsandtides', av: AV(15), cap: 'first light at the lake', likes: 12900, q: 'travel lake mountains' },
     { img: 'photo-1517248135467-4c7edcad34c4', u: 'citytables', av: AV(16), cap: 'new spot alert: dinner with a view', likes: 3420, multi: true, q: 'restaurants food' },
     { img: 'photo-1534528741775-53994a69daeb', u: 'studio.lumen', av: AV(20), cap: 'portrait session, natural light only', likes: 8710, q: 'portrait photography' },
-    { img: 'photo-1543466835-00a7907e9de1', reel: 2, tall: true, q: 'dogs corgi' },
+    { img: 'photo-1543466835-00a7907e9de1', reel: 3, tall: true, q: 'dogs corgi' },
     { img: 'photo-1517694712202-14dd9538aa97', u: 'deskdiaries', av: AV(22), cap: 'late night build 💻', likes: 2210, q: 'tech setup' },
     { img: 'photo-1533105079780-92b9be482077', u: 'santorini.daily', av: AV(23), cap: 'blue hour in Oia', likes: 40200, multi: true, q: 'travel greece' },
     { img: 'photo-1554118811-1e0d58224f24', u: 'the.daily.grind', av: U('photo-1554118811-1e0d58224f24', 150), cap: 'brunch is served 🥞', likes: 2310, q: 'cafe brunch' },
@@ -359,7 +366,7 @@
   let tab = 'home';
   function setTab(t) {
     tab = t;
-    if (t === 'search') renderExplore(); if (t === 'messages') renderInbox(); if (t === 'profile') renderProfile();
+    if (t === 'reels') gmWarm(); if (t === 'search') renderExplore(); if (t === 'messages') renderInbox(); if (t === 'profile') renderProfile();
     document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.dataset.tab !== t; });
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.go === t));
     $('tabs').classList.toggle('dark', t === 'reels');
@@ -457,7 +464,7 @@
   $('plX').onclick = () => closePlayable(); $('plGmX').onclick = () => closePlayable(); $('plLoadX').onclick = () => closePlayable();
 
   /* ---------- the GM playable: the configurator (downloads, renderer and controls as in ../gm/app.js) ---------- */
-  // Its clips download once the GM story opens (gmWarm), so the configurator is ready by the time someone taps.
+  // Its clips download once the GM story or the Reels tab opens (gmWarm), so the configurator is ready by the time someone taps.
   const blobs = {}, inflight = {}, progress = {};
   function fetchAtlas(carId) {
     const url = G.atlas(carId);
