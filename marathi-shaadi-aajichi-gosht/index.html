@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<title>Aajichi Gosht — Branched Flick</title>
+<meta name="claude:search" content="An interactive branched video ad demo for Marathi Shaadi. The viewer taps choices to steer a two-generation Marathi love story from 1975 Pune to 2026, ending on a Register for free call to action. A square vertical-feed style video player with Marathi subtitles, choice buttons and an end card.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120c0b;--ink:#f6efe6;--mar:#d8343f;--gold:#f3c969;--chip:rgba(255,250,244,.94)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#2a1613 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans","Mukta",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 12px;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#flick{position:relative;width:min(92vw,560px);aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none}
+#flick video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1);transition:opacity .18s linear}
+#flick video.hold{transform:scale(1.04);transition:opacity .18s linear,transform 9s cubic-bezier(.2,.6,.3,1)}
+#flick video.on{opacity:1}
+.top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;z-index:5;background:linear-gradient(rgba(0,0,0,.45),transparent)}
+.logo{height:28px;background:#fff;border-radius:999px;padding:5px 12px;display:flex;align-items:center}
+.logo img{height:18px;display:block}
+.tr{display:flex;gap:8px;align-items:center}
+.reg{font:700 13px "Plus Jakarta Sans",sans-serif;color:#fff;background:var(--mar);border-radius:999px;padding:7px 14px;text-decoration:none;white-space:nowrap}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ib svg{width:18px;height:18px}
+#back{display:none}
+#subs{position:absolute;left:8%;right:8%;bottom:7%;text-align:center;z-index:4;pointer-events:none;transition:opacity .2s}
+#subs .mr{display:inline-block;font:600 clamp(15px,3.6vw,20px)/1.35 "Mukta",sans-serif;background:rgba(0,0,0,.58);padding:4px 12px;border-radius:8px}
+#subs .en{display:block;margin-top:4px;font:400 clamp(11px,2.4vw,13px)/1.3 "Plus Jakarta Sans",sans-serif;color:#e8dccd;text-shadow:0 1px 3px #000}
+#choice{position:absolute;left:0;right:0;bottom:0;padding:18% 5% 6%;z-index:6;background:linear-gradient(transparent,rgba(0,0,0,.72) 45%);display:none;text-align:center}
+#choice.show{display:block;animation:up .35s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#choice .q{font:700 clamp(18px,4.4vw,24px)/1.25 "Mukta",sans-serif}
+#choice .qe{font:400 12px "Plus Jakarta Sans",sans-serif;color:#e6d8c6;margin-bottom:12px}
+.opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.opt{min-height:52px;flex:1 1 0;max-width:180px;border:0;border-radius:14px;background:var(--chip);color:var(--mar);cursor:pointer;padding:6px 8px;box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform .12s}
+.opt:active{transform:scale(.96)}
+.opt b{display:block;font:700 clamp(15px,3.6vw,18px)/1.15 "Mukta",sans-serif}
+.opt i{display:block;font:600 11px "Plus Jakarta Sans",sans-serif;font-style:normal;color:#6b4a41;margin-top:2px}
+.opt:focus-visible,.reg:focus-visible,.ib:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(0,0,0,.5);border:0;color:#fff;border-radius:18px;padding:14px 18px;cursor:pointer;font:600 13px "Plus Jakarta Sans",sans-serif}
+#hint svg{width:28px;height:28px}
+#endc{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 7% 9%;background:linear-gradient(transparent 35%,rgba(0,0,0,.78));text-align:center}
+#endc.show{display:flex;animation:up .5s ease-out}
+#endc .l{font:700 clamp(22px,5.4vw,30px)/1.2 "Mukta",sans-serif}
+#endc .le{font:400 13px "Plus Jakarta Sans",sans-serif;color:#eadccb;margin:2px 0 16px}
+#endc .cta{display:block;width:min(100%,300px);background:var(--mar);color:#fff;text-decoration:none;font:700 17px "Plus Jakarta Sans",sans-serif;border-radius:14px;padding:15px;box-shadow:0 8px 22px rgba(216,52,63,.45)}
+#endc .rp{margin-top:12px;background:none;border:0;color:#f1e6d8;font:600 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;display:flex;gap:6px;align-items:center;min-height:44px}
+#load{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .2s}
+#load.on{opacity:1}
+#load span{width:34px;height:34px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cap{margin-top:16px;font-size:13px;color:#bba99a;text-align:center;max-width:560px}
+</style>
+<div id="flick" aria-label="Aajichi Gosht interactive story">
+  <video id="vA" playsinline muted preload="auto"></video>
+  <video id="vB" playsinline muted preload="none"></video>
+  <div id="load"><span></span></div>
+  <div class="top">
+    <div class="logo"><img src="assets/logo.png" alt="Marathi Shaadi"></div>
+    <div class="tr">
+      <button class="ib" id="back" aria-label="Back to previous choice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="ib" id="snd" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path id="wave" d="M23 9l-6 6M17 9l6 6"/></svg></button>
+      <a class="reg" id="reg" target="_blank" rel="noopener">Register free</a>
+    </div>
+  </div>
+  <div id="subs"></div>
+  <button id="hint" aria-label="Tap for sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>Tap for sound</button>
+  <div id="choice"><div class="q"></div><div class="qe"></div><div class="opts"></div></div>
+  <div id="endc">
+    <div class="l">मी स्वतः निवडलं. तू पण निवड.</div>
+    <div class="le">I chose for myself. You choose too.</div>
+    <a class="cta" id="cta" target="_blank" rel="noopener">Register for free</a>
+    <button class="rp" id="replay"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 102.1-9.4L1 10"/></svg>Watch another path</button>
+  </div>
+  <audio id="bgm" src="assets/bgm.mp3" loop preload="auto"></audio>
+</div>
+<p class="cap">Aajichi Gosht · a Branched Flick for Marathi Shaadi by Flam · tap the choices to steer the story</p>
+<script src="clips.js"></script>
+<script>
+{
+const URL_REG='https://www.marathishaadi.com/?utm_source=flam&utm_medium=branched_flick&utm_campaign=aajichi_gosht';
+const CLIPS=window.FLICK_CLIPS, CHOICES=window.FLICK_CHOICES;
+const $=s=>document.querySelector(s);
+const vids=[$('#vA'),$('#vB')]; let cur=0, node=null, hist=[], sound=false, holding=false, ended=false, switching=false;
+const subs=$('#subs'), ch=$('#choice'), endc=$('#endc'), bgm=$('#bgm'), load=$('#load');
+$('#reg').href=URL_REG; $('#cta').href=URL_REG;
+function vid(){return vids[cur]}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setSound(on){sound=on;vids.forEach(v=>v.muted=!on);$('#wave').setAttribute('d',on?'M15.5 8.5a5 5 0 010 7':'M23 9l-6 6M17 9l6 6');$('#hint').style.display='none';
+  if(on){bgm.volume=.32;bgm.play().catch(()=>{})}else bgm.pause()}
+function play(id,push=true,atHold=false){
+  const c=CLIPS[id]; if(!c) return;
+  if(push&&node) hist.push(node);
+  node=id; holding=false; ended=false; switching=true; $('#hint').style.display=sound?'none':''; ch.classList.remove('show'); endc.classList.remove('show'); subs.innerHTML='';
+  $('#back').style.display=hist.length?'grid':'none';
+  const nxt=vids[1-cur], old=vids[cur];
+  nxt.classList.remove('hold'); nxt.poster=c.poster; nxt.preload='auto'; if(nxt.src.indexOf(c.src)<0) nxt.src=c.src; nxt.muted=!sound;
+  const seek=()=>{nxt.currentTime=atHold?Math.max(0,nxt.duration-c.hold):0;}; if(nxt.readyState>=1) seek(); else nxt.addEventListener('loadedmetadata',seek,{once:true});
+  load.classList.add('on');
+  const go=()=>{load.classList.remove('on');nxt.classList.add('on');old.classList.remove('on');old.pause();cur=1-cur;switching=false;nxt.play().catch(()=>{});};
+  if(nxt.readyState>=3) go(); else nxt.addEventListener('canplay',go,{once:true});
+  nxt.play().catch(()=>{});
+}
+function showChoice(key){
+  const k=CHOICES[key]; ch.querySelector('.q').textContent=k.q; ch.querySelector('.qe').textContent=k.qe;
+  ch.querySelector('.opts').innerHTML=k.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${esc(o.mr)}</b><i>${esc(o.en)}</i></button>`).join('');
+  ch.querySelectorAll('.opt').forEach(b=>{const o=k.opts[+b.dataset.i];
+    b.addEventListener('pointerdown',()=>{const v=vids[1-cur]; if(v.src.indexOf(CLIPS[o.to].src)<0){v.preload='auto';v.poster=CLIPS[o.to].poster;v.src=CLIPS[o.to].src;}});
+    b.addEventListener('click',()=>{if(!sound) setSound(true); play(o.to);});});
+  $('#hint').style.display='none'; ch.classList.add('show');
+}
+function tick(){
+  const v=vid(), c=CLIPS[node];
+  if(!switching&&c&&v.duration){
+    const t=v.currentTime, s=(c.subs||[]).find(x=>t>=x[0]&&t<=x[1]);
+    subs.innerHTML=s?`<span class="mr">${esc(s[2])}</span><span class="en">${esc(s[3])}</span>`:'';
+    bgm.volume=sound?(s?.14:.32):0;
+    const ls=v.duration-c.hold;
+    if(c.choice&&!holding&&t>=ls){holding=true; showChoice(c.choice); v.classList.add('hold');}
+    if(c.end&&!ended&&t>=(c.endAt??ls)){ended=true; endc.classList.add('show'); $('#hint').style.display='none';}
+  }
+  requestAnimationFrame(tick);
+}
+vids.forEach(v=>v.addEventListener('ended',()=>{if(v===vid()) v.classList.add('hold');}));
+$('#snd').addEventListener('click',()=>setSound(!sound));
+$('#hint').addEventListener('click',()=>setSound(true));
+$('#back').addEventListener('click',()=>{const p=hist.pop(); if(p) play(p,false,true);});
+$('#replay').addEventListener('click',()=>{hist=[];play('C0',false);});
+play('C0',false); requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
