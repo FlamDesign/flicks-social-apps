@@ -1,14 +1,18 @@
-/* The Zara Tops Flick as an Instagram playable ad, in the three placements Meta runs playable ads on Instagram:
-   Feed, Stories and Reels. Each shows the lead-in video with Meta's "Tap to try" prompt and the Install now CTA;
-   a tap opens the playable full screen: the Flick itself, flam-links/zara-tops (same site, mounted unchanged in a frame
-   through its own Hub.mount), opening on the look the lead-in was showing. Playable ads run only under Meta's app
-   promotion objective, so Install now opens the Zara app in the App Store or Google Play. */
+/* Instagram with playable ads in the three placements Meta lists for them: Feed, Stories and Reels. Each shows a lead-in
+   video with Meta's "Tap to try" prompt and an Install now CTA; a tap opens the playable full screen.
+   Two brands: Zara (Feed, Reels and a story), whose playable is the Zara Tops Flick (flam-links/zara-tops, same site,
+   mounted unchanged in a frame through its own Hub.mount), and GM (a story), whose playable is the GM configurator
+   (data, renderer and clips shared with ../gm/). Playable ads run only under Meta's app promotion objective, so Install
+   now opens each brand's app in the App Store or Google Play. Messages, Search and Profile are plain Instagram screens. */
 (function () {
   const $ = (id) => document.getElementById(id);
   const ZT = new URL('../../flam-links/zara-tops/', location.href).href;   // the hosted Flick (FlamDesign/flam-links)
   const isAndroid = /Android/i.test(navigator.userAgent);
   const STORE = isAndroid ? 'https://play.google.com/store/apps/details?id=com.inditex.zara' : 'https://apps.apple.com/us/app/zara/id547951480';
   $('install').href = STORE;
+  const G = window.GM;
+  const carById = (id) => G.cars.find((c) => c.id === id);
+  const gmStore = (carId) => { const a = G.appFor(carId); return isAndroid ? a.android : a.ios; };
 
   /* ---------- organic content (invented accounts; photos from Unsplash, clips from Mixkit) ---------- */
   const U = (id, w = 1080) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -28,24 +32,25 @@
   const fmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? (n/1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K' : n.toLocaleString('en-US');
 
   const FRIENDS = [
-    { u: 'sam_wilde', av: AV(33), img: U('photo-1506744038136-46273834b3fb'), t: '2h' },
-    { u: 'priya.k', av: AV(45), img: U('photo-1494790108377-be9c29b29330'), t: '4h' },
-    { u: 'dan.travels', av: AV(53), img: U('photo-1533105079780-92b9be482077'), t: '5h' },
-    { u: 'leo.fit', av: AV(59), img: U('photo-1534438327276-14e5300c3a48'), t: '6h' },
-    { u: 'nora', av: AV(25), img: U('photo-1514525253161-7a46d19cd819'), t: '9h' },
-    { u: 'jules.outdoors', av: AV(32), img: U('photo-1501785888041-af3ef285b470'), t: '11h' },
+    { u: 'jordan.lee', av: AV(33), img: U('photo-1506744038136-46273834b3fb'), t: '2h' },
+    { u: 'emma.r', av: AV(45), img: U('photo-1494790108377-be9c29b29330'), t: '4h' },
+    { u: 'chris.walker', av: AV(53), img: U('photo-1533105079780-92b9be482077'), t: '5h' },
+    { u: 'noah.b', av: AV(59), img: U('photo-1534438327276-14e5300c3a48'), t: '6h' },
+    { u: 'ava.chen', av: AV(25), img: U('photo-1514525253161-7a46d19cd819'), t: '9h' },
+    { u: 'sofia.m', av: AV(32), img: U('photo-1507525428034-b723cf961d3e'), t: '11h' },
   ];
-  // Sponsored stories play between people's stories, as on Instagram: here after the first one.
-  const STORY_SEQ = [FRIENDS[0], { ad: true }, ...FRIENDS.slice(1)];
-  const AD_STORY = 1;
+  const ME = { u: 'jamie.parker', name: 'Jamie Parker', av: AV(12) };
+  // The brand stories sit at the front of the tray, then people's stories.
+  const STORY_SEQ = [{ ad: 'zara' }, { ad: 'gm' }, ...FRIENDS];
+  const AD_STORY = 0;
 
   const POSTS = [
     { ad: true },
-    { u: 'dan.travels', av: AV(53), loc: 'Malibu, CA', photos: [U('photo-1533105079780-92b9be482077'), U('photo-1507525428034-b723cf961d3e')], cap: "couldn't have asked for a better beach weekend ☀️ already planning the next road trip", likes: 482, comments: 37, t: '2 hours ago', by: 'priya.k' },
+    { u: 'chris.walker', av: AV(53), loc: 'Malibu, CA', photos: [U('photo-1533105079780-92b9be482077'), U('photo-1507525428034-b723cf961d3e')], cap: "couldn't have asked for a better beach weekend ☀️ already planning the next road trip", likes: 482, comments: 37, t: '2 hours ago', by: 'emma.r' },
     { u: 'the.daily.grind', av: U('photo-1554118811-1e0d58224f24', 150), loc: 'The Daily Grind Cafe · Brooklyn, NY', video: MX(1737), poster: U('photo-1554118811-1e0d58224f24'), cap: 'brunch is served 🥞 new seasonal menu drops this weekend', likes: 2310, comments: 96, t: '4 hours ago', by: 'mia_eats' },
-    { u: 'maya.okafor', av: '../gm/media/feed_maya_av.jpg', loc: 'Lake Tahoe', photos: ['../gm/media/feed_maya.jpg'], cap: 'Finally did the drive up to the lake before the first snow. Worth every switchback.', likes: 214, comments: 31, t: '6 hours ago', by: 'sam_wilde' },
-    { u: 'leo.fit', av: AV(59), loc: 'Iron Temple Gym · Austin, TX', photos: [U('photo-1534438327276-14e5300c3a48')], cap: "leg day doesn't skip itself 🦵 6am crew where you at", likes: 1022, comments: 58, t: '7 hours ago', by: 'sam_wilde' },
-    { u: 'priya.k', av: AV(45), photos: [U('photo-1494790108377-be9c29b29330'), U('photo-1438761681033-6461ffad8d80'), U('photo-1534528741775-53994a69daeb')], cap: 'photo dump from the weekend 📸', likes: 356, comments: 22, t: '10 hours ago', by: 'alex.morgan' },
+    { u: 'maya.okafor', av: '../gm/media/feed_maya_av.jpg', loc: 'Lake Tahoe', photos: ['../gm/media/feed_maya.jpg'], cap: 'Finally did the drive up to the lake before the first snow. Worth every switchback.', likes: 214, comments: 31, t: '6 hours ago', by: 'jordan.lee' },
+    { u: 'noah.b', av: AV(59), loc: 'Iron Temple Gym · Austin, TX', photos: [U('photo-1534438327276-14e5300c3a48')], cap: "leg day doesn't skip itself 🦵 6am crew where you at", likes: 1022, comments: 58, t: '7 hours ago', by: 'jordan.lee' },
+    { u: 'emma.r', av: AV(45), photos: [U('photo-1494790108377-be9c29b29330'), U('photo-1438761681033-6461ffad8d80'), U('photo-1534528741775-53994a69daeb')], cap: 'photo dump from the weekend 📸', likes: 356, comments: 22, t: '10 hours ago', by: 'alex.morgan' },
   ];
   const REELS = [
     { ad: true },
@@ -67,24 +72,40 @@
     }
   }
 
-  /* ---------- lead-in: the Flick's own Tops film (m/home/m.json "ad"): the first seven looks, one every 2 s ---------- */
+  /* ---------- lead-ins ---------- */
+  // Zara: the Flick's own Tops film (m/home/m.json "ad"): the first seven looks, one every 2 s.
   const LOOK_S = 2, LEAD_LOOKS = 7;
   const lookAt = (t) => Math.min(LEAD_LOOKS - 1, Math.max(0, Math.floor(t / LOOK_S)));
   const tops = fetch(ZT + 'm/home/m.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('m.json ' + r.status); return r.json(); });
   const leadSrc = tops.then((m) => ZT + 'm/home/' + m.ad);
   leadSrc.catch((e) => console.error('[ig-playable] the Zara lead-in film did not load', e));
+  // GM: the configurator's own film at 9:16 (media/gm_story.mp4, same beats as ../gm/media/hook.json).
+  let beats = [];
+  fetch('../gm/media/hook.json').then((r) => r.json()).then((j) => { beats = j; }).catch((e) => console.error('[ig-playable] no GM beat schedule', e));
+  // a change counts once the film's sweep (0.72 s) is half way across, so the caption and a tap match what is on screen
+  const beatAt = (t) => { let b = beats[0]; for (const x of beats) if (x.t <= t - 0.36) b = x; return b || { car: 'sierra', env: 'lake', mod: 'stock', col: '', label: 'Sierra 1500' }; };
   const leads = [];
-  function leadIn() {
+  function follow(L) {
+    if (L.brand !== 'gm') return;
+    const b = beatAt(L.video.currentTime);
+    if (b.label !== L.label) { L.label = b.label; if (L.kicker) L.kicker.textContent = b.label; }
+    if (b.car !== L.car) { L.car = b.car; L.ctas.forEach((a) => { a.href = gmStore(b.car); }); }
+  }
+  (function tick() { leads.forEach(follow); requestAnimationFrame(tick); })();
+  function leadIn(brand = 'zara', top = 0) {
     const wrap = document.createElement('div'); wrap.className = 'lead'; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'Tap to try');
-    wrap.innerHTML = `<video preload="auto" muted loop playsinline></video><span class="try">${IC.hand}Tap to try</span>`;
+    wrap.innerHTML = `<video preload="auto" muted loop playsinline></video>` +
+      (brand === 'gm' ? `<div class="lead-copy" style="top:${top}px"><b>Configure your car.</b><small>Sierra 1500</small></div>` : '') +
+      `<span class="try">${IC.hand}Tap to try</span>`;
     const v = wrap.querySelector('video'); watch(v);
-    leadSrc.then((u) => { v.src = u; syncVideos(); });
-    const L = { video: v, ctas: [] }; leads.push(L);
-    wrap.addEventListener('click', () => openPlayable(lookAt(v.currentTime)));
+    const L = { brand, video: v, ctas: [], kicker: wrap.querySelector('.lead-copy small'), label: '', car: '' }; leads.push(L);
+    if (brand === 'gm') { v.src = 'media/gm_story.mp4'; v.addEventListener('timeupdate', () => follow(L)); }
+    else leadSrc.then((u) => { v.src = u; syncVideos(); });
+    wrap.addEventListener('click', () => brand === 'gm' ? openPlayable('gm', beatAt(v.currentTime)) : openPlayable('zara', lookAt(v.currentTime)));
     return { el: wrap, L };
   }
   function ctaBar(L) {
-    const a = document.createElement('a'); a.className = 'cta-bar'; a.target = '_blank'; a.rel = 'noopener'; a.href = STORE;
+    const a = document.createElement('a'); a.className = 'cta-bar'; a.target = '_blank'; a.rel = 'noopener'; a.href = L.brand === 'gm' ? gmStore('sierra') : STORE;
     a.innerHTML = `<span>Install now</span>${IC.chev}`; L.ctas.push(a); return a;
   }
 
@@ -136,7 +157,9 @@
 
   /* ---------- stories tray + viewer ---------- */
   $('tray').innerHTML = `<div class="bub mine"><span class="ring"><i style="background-image:url('${AV(12)}')"></i><span class="plus">+</span></span><span>Your story</span></div>` +
-    FRIENDS.map((f, i) => `<button class="bub" data-story="${STORY_SEQ.indexOf(f)}"><span class="ring"><i style="background-image:url('${f.av}')"></i></span><span>${f.u}</span></button>`).join('');
+    `<button class="bub" data-story="0"><span class="ring"><i class="i-zara"></i></span><span>zara</span></button>` +
+    `<button class="bub" data-story="1"><span class="ring"><i class="i-gm"></i></span><span>generalmotors</span></button>` +
+    FRIENDS.map((f) => `<button class="bub" data-story="${STORY_SEQ.indexOf(f)}"><span class="ring"><i style="background-image:url('${f.av}')"></i></span><span>${f.u}</span></button>`).join('');
   $('tray').querySelectorAll('[data-story]').forEach((b) => b.onclick = () => openStory(+b.dataset.story));
   let storyAt = -1, storyTimer = 0, storyT0 = 0, storyLead = null;
   const STORY_MS = 5000;
@@ -147,10 +170,11 @@
     dropStoryLead();
     document.querySelector('.story-tap')?.remove();
     if (s.ad) {
-      storyLead = leadIn();
+      storyLead = leadIn(s.ad, 70);
       media.appendChild(storyLead.el);
-      $('storyAv').className = 'av av-32 av-zara'; $('storyAv').style.backgroundImage = '';
-      $('storyName').innerHTML = `zara${VERIFIED}`; $('storySub').textContent = 'Sponsored';
+      $('storyAv').className = 'av av-32 ' + (s.ad === 'gm' ? 'av-gm' : 'av-zara'); $('storyAv').style.backgroundImage = '';
+      $('storyName').innerHTML = `${s.ad === 'gm' ? 'generalmotors' : 'zara'}${VERIFIED}`; $('storySub').textContent = 'Sponsored';
+      if (s.ad === 'gm') gmWarm();
       const pill = ctaBar(storyLead.L); pill.className = 'pill'; pill.innerHTML = 'Install now';
       $('storyFoot').appendChild(pill);
       const tap = document.createElement('div'); tap.className = 'story-tap'; tap.onclick = () => storyLead.el.click(); $('story').appendChild(tap);
@@ -203,15 +227,139 @@
       <div class="rcap"><div class="u"><span class="av av-32 ${r.ad ? 'av-zara' : ''}" style="${r.ad ? '' : `background-image:url('${r.av}')`}"></span><span style="display:flex;align-items:center;gap:4px">${r.ad ? 'zara' + VERIFIED : r.u}</span><button class="follow">Follow</button></div>
         <div class="c">${r.ad ? AD.caption : r.cap}</div>${r.ad ? '<div class="s">Sponsored</div>' : `<div class="a">♫ ${r.audio}</div>`}</div>`);
     if (r.ad) el.querySelector('.rcap').appendChild(ctaBar(L));
+    const fb = el.querySelector('.follow'); fb.onclick = (e) => { e.stopPropagation(); const on = fb.textContent === 'Follow'; fb.textContent = on ? 'Following' : 'Follow'; };
     const lk = el.querySelector('.lk'); lk.onclick = (e) => { e.stopPropagation(); const s = lk.querySelector('svg'); s.classList.toggle('liked'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); lk.querySelector('span').textContent = fmt(likes + (s.classList.contains('liked') ? 1 : 0)); };
     return el;
   }
   REELS.forEach((r) => $('reelsList').appendChild(reelItem(r)));
 
+  /* ---------- Search / Explore (invented accounts; photos from Unsplash) ---------- */
+  const SVG_REEL = '<svg class="badge" viewBox="0 0 24 24"><path d="M2 7h20M8.5 2l2.5 5M14.5 2l2.5 5"/><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M9.5 10.5v6l5.2-3Z"/></svg>';
+  const SVG_MULTI = '<svg class="badge" viewBox="0 0 24 24"><path d="M7 2h11a4 4 0 0 1 4 4v11h-2V6a2 2 0 0 0-2-2H7Z"/><rect x="2" y="7" width="15" height="15" rx="3"/></svg>';
+  const EXPLORE = [
+    { img: 'photo-1507525428034-b723cf961d3e', reel: 1, tall: true, q: 'beach' },
+    { img: 'photo-1495474472287-4d71bcdd2085', u: 'morning.brew', av: AV(14), cap: 'pour-over sunday ☕', likes: 1840, q: 'coffee' },
+    { img: 'photo-1506744038136-46273834b3fb', u: 'trailsandtides', av: AV(15), cap: 'first light at the lake', likes: 12900, q: 'travel lake mountains' },
+    { img: 'photo-1517248135467-4c7edcad34c4', u: 'citytables', av: AV(16), cap: 'new spot alert: dinner with a view', likes: 3420, multi: true, q: 'restaurants food' },
+    { img: 'photo-1534528741775-53994a69daeb', u: 'studio.lumen', av: AV(20), cap: 'portrait session, natural light only', likes: 8710, q: 'portrait photography' },
+    { img: 'photo-1543466835-00a7907e9de1', reel: 2, tall: true, q: 'dogs corgi' },
+    { img: 'photo-1517694712202-14dd9538aa97', u: 'deskdiaries', av: AV(22), cap: 'late night build 💻', likes: 2210, q: 'tech setup' },
+    { img: 'photo-1533105079780-92b9be482077', u: 'santorini.daily', av: AV(23), cap: 'blue hour in Oia', likes: 40200, multi: true, q: 'travel greece' },
+    { img: 'photo-1554118811-1e0d58224f24', u: 'the.daily.grind', av: U('photo-1554118811-1e0d58224f24', 150), cap: 'brunch is served 🥞', likes: 2310, q: 'cafe brunch' },
+    { img: 'photo-1534438327276-14e5300c3a48', u: 'liftclub', av: AV(26), cap: 'consistency > intensity', likes: 5120, q: 'fitness gym' },
+    { img: 'photo-1514525253161-7a46d19cd819', u: 'livewire.shows', av: AV(27), cap: 'that encore though 🎶', likes: 22800, q: 'concert music' },
+    { img: 'photo-1460353581641-37baddab0fa2', u: 'everyday.edit', av: AV(28), cap: 'the details', likes: 990, q: 'style' },
+    { img: 'photo-1438761681033-6461ffad8d80', u: 'golden.hour.co', av: AV(29), cap: 'chasing the last bit of sun', likes: 6630, q: 'portrait sunset' },
+    { img: 'photo-1494790108377-be9c29b29330', u: 'faces.of.sf', av: AV(30), cap: 'meet Lena, who runs the corner bookshop', likes: 3080, q: 'people san francisco' },
+    { img: 'photo-1501785888041-af3ef285b470', u: 'trailsandtides', av: AV(15), cap: 'worth the 5am alarm', likes: 15400, q: 'travel lake hiking' },
+  ];
+  function renderExplore(filter = '') {
+    const box = $('search');
+    if (!box.firstChild) {
+      box.innerHTML = `<div class="search-bar"><label><svg class="ic" viewBox="0 0 24 24"><path d="M19 10.5A8.5 8.5 0 1 1 10.5 2a8.5 8.5 0 0 1 8.5 8.5Z"/><line x1="16.511" x2="22" y1="16.511" y2="22"/></svg><input id="exploreQ" placeholder="Search" aria-label="Search"></label></div><div class="grid" id="exploreGrid"></div>`;
+      $('exploreQ').addEventListener('input', (e) => renderExplore(e.target.value));
+    }
+    const q = filter.trim().toLowerCase();
+    const items = EXPLORE.filter((t) => !q || (t.q + ' ' + (t.u || '')).includes(q));
+    $('exploreGrid').innerHTML = '';
+    $('search').querySelector('.no-hits')?.remove();
+    if (!items.length) { $('search').insertAdjacentHTML('beforeend', `<div class="no-hits">No results for "${q.replace(/[<>&"]/g, '')}"</div>`); return; }
+    items.forEach((t) => {
+      const b = document.createElement('button'); b.className = 'tile' + (t.tall && !q ? ' tall' : '');
+      b.style.backgroundImage = `url('${U(t.img, 600)}')`; b.innerHTML = t.reel ? SVG_REEL : t.multi ? SVG_MULTI : '';
+      b.setAttribute('aria-label', t.reel ? 'Reel' : 'Post by ' + t.u);
+      b.onclick = () => t.reel ? openReel(t.reel) : openPost({ u: t.u, av: t.av, photos: [U(t.img)], cap: t.cap, likes: t.likes, comments: Math.round(t.likes / 45), t: '1 day ago' }, 'Explore');
+      $('exploreGrid').appendChild(b);
+    });
+  }
+  function openReel(i) { setTab('reels'); const el = $('reelsList').children[i]; if (el) $('reelsList').scrollTo({ top: el.offsetTop }); }
+
+  /* ---------- a single post (from Explore or the profile grid) ---------- */
+  function openPost(p, title) {
+    $('postTitle').textContent = title; $('postBody').innerHTML = ''; $('postBody').appendChild(organicPost(p)); $('postBody').scrollTop = 0;
+    $('postView').hidden = false; pushNav('post');
+  }
+  function closePost(fromPop) { if ($('postView').hidden) return; if (!fromPop && history.state?.ig === 'post') return history.back(); $('postView').hidden = true; $('postBody').innerHTML = ''; syncVideos(); }
+  $('postBack').onclick = () => closePost();
+
+  /* ---------- Messages ---------- */
+  const THREADS = [
+    { f: 1, last: "omg yes let's do it 😂", t: '2m', unread: true, seen: 'Active now', msgs: [['them', 'are we still on for saturday?'], ['me', 'yes! brunch at 11?'], ['them', "omg yes let's do it 😂"]] },
+    { f: 0, last: 'Sent a reel by wanderlust.films', t: '1h', unread: true, seen: 'Active 1h ago', msgs: [['them', 'this place is unreal'], ['them', 'we need to go next summer'], ['me', 'adding it to the list 🌊'], ['them', 'Sent a reel by wanderlust.films']] },
+    { f: 2, last: "You: haha that's so true", t: '3h', seen: 'Active 3h ago', msgs: [['them', 'mondays should be illegal'], ['me', "haha that's so true"]] },
+    { f: 4, last: 'Liked a message', t: '5h', seen: 'Active 5h ago', msgs: [['me', 'thanks for the playlist!! on repeat'], ['them', '❤️']] },
+    { f: 3, last: 'see you at the gym tmrw 💪', t: '1d', seen: 'Active yesterday', msgs: [['me', '6am again?'], ['them', 'see you at the gym tmrw 💪']] },
+    { f: 5, last: 'You: thank you!! ❤️', t: '2d', seen: 'Active 2d ago', msgs: [['them', 'happy birthday!! 🎂 hope it was the best day'], ['me', 'thank you!! ❤️']] },
+  ];
+  const NOTES = ['beach day ☀️', 'new playlist 🎧', 'coffee anyone?', 'so sleepy', 'road trip soon'];
+  function renderInbox() {
+    const box = $('messages'); if (box.firstChild) return;
+    box.innerHTML = `<header class="inbox-h"><b>${ME.u}<svg class="ic ic-xs down" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></b>
+      <svg class="ic" viewBox="0 0 24 24"><path d="M12.2 3.8H6a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3h11.2a3 3 0 0 0 3-3v-6.2"/><path d="m10 14 .7-3.3L19.5 2l2.5 2.5-8.7 8.8Z"/></svg></header>
+      <div class="search-bar"><label><svg class="ic" viewBox="0 0 24 24"><path d="M19 10.5A8.5 8.5 0 1 1 10.5 2a8.5 8.5 0 0 1 8.5 8.5Z"/><line x1="16.511" x2="22" y1="16.511" y2="22"/></svg><input placeholder="Search" aria-label="Search messages" id="inboxQ"></label></div>
+      <div class="notes"><div class="note mine"><q>Note...</q><span class="av" style="background-image:url('${ME.av}')"></span><span>Your note</span></div>
+        ${FRIENDS.slice(0, 5).map((f, i) => `<div class="note"><q>${NOTES[i]}</q><span class="av" style="background-image:url('${f.av}')"></span><span>${f.u}</span></div>`).join('')}</div>
+      <div class="inbox-row">Messages <span>Requests</span></div><div id="threads"></div>`;
+    const draw = (q = '') => {
+      $('threads').innerHTML = '';
+      THREADS.filter((th) => FRIENDS[th.f].u.includes(q.trim().toLowerCase())).forEach((th) => {
+        const f = FRIENDS[th.f], b = document.createElement('button');
+        b.className = 'thread' + (th.unread ? ' unread' : '');
+        b.innerHTML = `<span class="av" style="background-image:url('${f.av}')"></span><span class="tx"><b>${f.u}</b><small>${th.last} · ${th.t}</small></span>${th.unread ? '<span class="dot-u"></span>' : ''}<svg class="ic" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></svg>`;
+        b.onclick = () => { th.unread = false; b.classList.remove('unread'); b.querySelector('.dot-u')?.remove(); openChat(th); };
+        $('threads').appendChild(b);
+      });
+    };
+    draw(); $('inboxQ').addEventListener('input', (e) => draw(e.target.value));
+  }
+  let chatTh = null;
+  function bubble(who, text) { const d = document.createElement('div'); d.className = 'msg-b ' + (who === 'me' ? 'from-me' : 'from-them'); d.textContent = text; $('chatBody').appendChild(d); }
+  function openChat(th) {
+    chatTh = th; const f = FRIENDS[th.f];
+    $('chatAv').style.backgroundImage = `url('${f.av}')`; $('chatName').textContent = f.u; $('chatSeen').textContent = th.seen;
+    $('chatBody').innerHTML = `<div class="when">Today</div>`; th.msgs.forEach(([w, t]) => bubble(w, t));
+    $('chat').hidden = false; pushNav('chat'); $('chatBody').scrollTop = 1e6;
+  }
+  function closeChat(fromPop) { if ($('chat').hidden) return; if (!fromPop && history.state?.ig === 'chat') return history.back(); $('chat').hidden = true; $('composerIn').value = ''; toggleSend(); }
+  $('chatBack').onclick = () => closeChat();
+  const toggleSend = () => { const has = !!$('composerIn').value.trim(); $('composerSend').hidden = !has; $('cmpIcons').hidden = has; };
+  $('composerIn').addEventListener('input', toggleSend);
+  $('composer').addEventListener('submit', (e) => {
+    e.preventDefault(); const t = $('composerIn').value.trim(); if (!t || !chatTh) return;
+    chatTh.msgs.push(['me', t]); bubble('me', t); $('composerIn').value = ''; toggleSend(); $('chatBody').scrollTop = 1e6;
+  });
+
+  /* ---------- Profile ---------- */
+  const MY_POSTS = ['photo-1501785888041-af3ef285b470', 'photo-1495474472287-4d71bcdd2085', 'photo-1507525428034-b723cf961d3e', 'photo-1517248135467-4c7edcad34c4', 'photo-1506744038136-46273834b3fb', 'photo-1514525253161-7a46d19cd819', 'photo-1533105079780-92b9be482077', 'photo-1460353581641-37baddab0fa2', 'photo-1554118811-1e0d58224f24'];
+  const MY_CAPS = ['made it to the top 🏔️', 'coffee first', 'salt water fixes everything', 'birthday dinner with the best people', 'lake days', 'still thinking about this show', 'blue everything', 'little things', 'brunch club'];
+  function renderProfile() {
+    const box = $('profile'); if (box.firstChild) return;
+    box.innerHTML = `<header class="prof-h"><b><svg class="ic ic-xs" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${ME.u}<svg class="ic ic-xs down" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></b>
+      <span class="r"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span></header>
+      <div class="prof-top"><span class="av" style="background-image:url('${ME.av}')"></span>
+        <div class="stats"><div><b>${MY_POSTS.length}</b><span>posts</span></div><div><b>612</b><span>followers</span></div><div><b>534</b><span>following</span></div></div></div>
+      <div class="bio"><b>${ME.name}</b><br>SF · film photos, long walks, good coffee</div>
+      <div class="prof-btns"><button>Edit profile</button><button>Share profile</button></div>
+      <div class="highlights"><div class="hl"><i>+</i><span>New</span></div>
+        <div class="hl"><i style="background-image:url('${U('photo-1533105079780-92b9be482077', 200)}')"></i><span>Greece</span></div>
+        <div class="hl"><i style="background-image:url('${U('photo-1501785888041-af3ef285b470', 200)}')"></i><span>Hikes</span></div>
+        <div class="hl"><i style="background-image:url('${U('photo-1514525253161-7a46d19cd819', 200)}')"></i><span>Shows</span></div></div>
+      <div class="prof-tabs"><span class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>
+        <span><svg class="ic" viewBox="0 0 24 24"><rect x="2.05" y="2.05" width="19.9" height="19.9" rx="5"/><line x1="2.05" x2="21.95" y1="7" y2="7"/><path d="M9.76 17.66V11.6l5.2 3Z"/></svg></span>
+        <span><svg class="ic" viewBox="0 0 24 24"><path d="M10.2 18H4.8A1.8 1.8 0 0 1 3 16.2V4.8A1.8 1.8 0 0 1 4.8 3h14.4A1.8 1.8 0 0 1 21 4.8v11.4a1.8 1.8 0 0 1-1.8 1.8h-5.4L12 21Z"/><circle cx="12" cy="9" r="3"/></svg></span></div>
+      <div class="grid" id="myGrid"></div>`;
+    MY_POSTS.forEach((id, i) => {
+      const b = document.createElement('button'); b.className = 'tile'; b.style.backgroundImage = `url('${U(id, 600)}')`; b.setAttribute('aria-label', 'Your post');
+      b.onclick = () => openPost({ u: ME.u, av: ME.av, photos: [U(id)], cap: MY_CAPS[i], likes: 40 + i * 13, comments: 3 + i, t: `${i + 1} weeks ago` }, 'Posts');
+      $('myGrid').appendChild(b);
+    });
+  }
+
   /* ---------- tabs + back button ---------- */
   let tab = 'home';
   function setTab(t) {
     tab = t;
+    if (t === 'search') renderExplore(); if (t === 'messages') renderInbox(); if (t === 'profile') renderProfile();
     document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.dataset.tab !== t; });
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.go === t));
     $('tabs').classList.toggle('dark', t === 'reels');
@@ -224,6 +372,8 @@
   addEventListener('popstate', () => {
     if (plOpen) closePlayable(true);
     else if (!$('story').hidden) closeStory(true);
+    else if (!$('chat').hidden) closeChat(true);
+    else if (!$('postView').hidden) closePost(true);
   });
 
   /* ---------- the playable: the Zara Tops Flick, full screen ---------- */
@@ -231,7 +381,7 @@
   // starts Hub.preload() when the page opens (Tops first), as the Flick's own reels page does; a tap mounts the hub on
   // the look the lead-in was showing, and closing unmounts it. The Flick's files are not copied or changed.
   const zf = $('zf');
-  let zwin = null, hub = null, plOpen = false, openSeq = 0, prevOverlay = 0;
+  let zwin = null, hub = null, plOpen = false, plBrand = '', openSeq = 0, prevOverlay = 0;
   zf.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="${ZT}">
 <style>html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#000}
 /* Instagram supplies the close button and the CTA (Install now): the Flick's own back arrow, bag and ADD TO CART are hidden */
@@ -249,18 +399,26 @@
   window.__zhub = () => hub;
 
   function fail(e) {
-    console.error('[ig-playable] the Zara Flick did not start:', e);
+    console.error('[ig-playable] the ' + plBrand + ' playable did not start:', e);
     $('plBar').style.background = '#ff3040';
     $('plPct').textContent = 'This Flick could not load. Close it and try again.';
   }
-  async function openPlayable(look) {
+  // Opens a brand's playable: the shared loading screen first, then the brand's own full-screen playable.
+  function openPlayable(brand, arg) {
     if (plOpen) return;
-    const seq = ++openSeq; plOpen = true;
-    try { if (zwin && zwin.Hub) zwin.Hub.unlock(); } catch (e) {}   // inside the tap, so its sound may start
+    plOpen = true; plBrand = brand;
+    if (brand === 'zara') { try { if (zwin && zwin.Hub) zwin.Hub.unlock(); } catch (e) {} }   // inside the tap, so its sound may start
     prevOverlay = overlay; overlay = 2; syncVideos(); pushNav('playable');
     $('xf').hidden = true; $('xfScrim').hidden = true; $('xf').setAttribute('aria-expanded', false);
     const bar = $('plBar'); bar.style.width = '0%'; bar.style.background = ''; $('plPct').textContent = 'Loading, 0% complete';
-    $('plLoad').hidden = false; $('pl').classList.remove('behind');   // under the loading screen, but drawn (iOS will not play a hidden video)
+    $('plBadge').src = brand === 'gm' ? '../gm/media/logo_gm.svg' : 'media/zara_b.png';
+    $('plName').textContent = brand === 'gm' ? 'generalmotors' : 'zara';
+    $('plLoad').hidden = false;
+    return brand === 'gm' ? openGm(arg) : openZara(arg);
+  }
+  async function openZara(look) {
+    const seq = ++openSeq, bar = $('plBar');
+    $('pl').classList.remove('behind');   // under the loading screen, but drawn (iOS will not play a hidden video)
     let m;
     try {
       const H = await hubReady; m = await tops;
@@ -292,11 +450,116 @@
     plOpen = false; openSeq++;
     try { if (hub) hub.unmount(); } catch (e) { console.warn('[ig-playable] unmount:', e); }
     hub = null;
-    $('pl').classList.add('behind'); $('plLoad').hidden = true; $('xf').hidden = false;
+    if (cfg) cfg.pause();
+    $('pl').classList.add('behind'); $('plGm').hidden = true; $('plLoad').hidden = true; $('xf').hidden = false;
     overlay = prevOverlay; syncVideos();
   }
-  $('plX').onclick = () => closePlayable(); $('plLoadX').onclick = () => closePlayable();
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (plOpen) closePlayable(); else closeStory(); } });
+  $('plX').onclick = () => closePlayable(); $('plGmX').onclick = () => closePlayable(); $('plLoadX').onclick = () => closePlayable();
+
+  /* ---------- the GM playable: the configurator (downloads, renderer and controls as in ../gm/app.js) ---------- */
+  // Its clips download once the GM story opens (gmWarm), so the configurator is ready by the time someone taps.
+  const blobs = {}, inflight = {}, progress = {};
+  function fetchAtlas(carId) {
+    const url = G.atlas(carId);
+    if (blobs[carId]) return Promise.resolve(blobs[carId]);
+    return inflight[carId] = inflight[carId] || (async () => {
+      try {
+        const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+        const total = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
+        for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; progress[carId] = total ? got / total : 0.5; }
+        progress[carId] = 1;
+        return (blobs[carId] = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' })));
+      } catch (e) { console.warn('[ig-playable] download failed, streaming instead:', url, e); progress[carId] = 1; return (blobs[carId] = url); }
+    })();
+  }
+  const masks = {}, maskInflight = {};
+  function fetchMask(carId) {
+    if (masks[carId] !== undefined) return Promise.resolve(masks[carId]);
+    return maskInflight[carId] = maskInflight[carId] || fetch(G.mask(carId)).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then((b) => (masks[carId] = URL.createObjectURL(b)))
+      .catch((e) => { console.warn('[ig-playable] no silhouette for', carId, e); return (masks[carId] = null); });
+  }
+  let warmed = false;
+  async function gmWarm(first = 'sierra') {
+    if (warmed) return; warmed = true;
+    const order = [first, ...G.cars.map((c) => c.id).filter((c) => c !== first)];
+    for (const c of order) { const u = await fetchAtlas(c); const m = await fetchMask(c); if (cfg) { cfg.preload(u); if (m) cfg.preload(m); } }
+  }
+  window.__gmProgress = () => ({ ...progress });
+
+  let cfg = null;
+  const st = { car: 'sierra', color: 0, mod: 'stock', env: 'lake' };
+  function ensureCfg() {
+    if (!cfg) { cfg = new PaintPlayer($('cfgCanvas'), { focusY: 0.46, grid: G.grid || [6, 2] }); Object.values(blobs).forEach((u) => cfg.preload(u)); Object.values(masks).forEach((u) => u && cfg.preload(u)); }
+    return cfg;
+  }
+  async function apply(animate = true, mode = 'car') {
+    const car = carById(st.car), c = car.colors[st.color], src = await fetchAtlas(st.car), mask = await fetchMask(st.car);
+    ensureCfg().show(src, G.cell(st.car, st.env, st.mod), c.hex, { spec: c.spec ?? 1, animate, mode, mask });
+    $('colName').textContent = c.name;
+  }
+  function renderCars() {
+    $('cars').innerHTML = '';
+    G.cars.forEach((c) => {
+      const b = document.createElement('button'); b.className = 'car' + (c.id === st.car ? ' on' : ''); b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', c.id === st.car); b.setAttribute('aria-label', c.name); b.style.backgroundImage = `url(${c.thumb})`;
+      b.onclick = () => { if (st.car === c.id) return; st.car = c.id; st.color = 0; st.mod = 'stock'; renderGm(); apply(); };
+      $('cars').appendChild(b);
+    });
+    const car = carById(st.car), app = G.appFor(st.car);
+    $('carName').textContent = `${car.year} ${car.name}`;
+    $('appName').textContent = app.name;
+    $('appIc').style.backgroundImage = `url(${car.logo})`;
+    $('gmInstall').href = gmStore(st.car);
+  }
+  function renderColors() {
+    const car = carById(st.car); $('swatches').innerHTML = '';
+    car.colors.forEach((c, i) => {
+      const b = document.createElement('button'); b.className = 'dot' + (i === st.color ? ' on' : '');
+      b.style.background = c.spec !== undefined && c.spec < 1 ? c.hex : `radial-gradient(circle at 35% 30%, #ffffff55, transparent 45%), ${c.hex}`;
+      b.setAttribute('aria-label', c.name); b.title = c.name;
+      b.onclick = () => { if (st.color === i) return; st.color = i; renderColors(); apply(); };
+      $('swatches').appendChild(b);
+    });
+  }
+  function renderMods() {
+    const car = carById(st.car); $('mods').innerHTML = '';
+    car.mods.forEach((m) => {
+      const b = document.createElement('button'); b.className = 'chip' + (m.id === st.mod ? ' on' : ''); b.textContent = m.name;
+      b.onclick = () => { if (st.mod === m.id) return; st.mod = m.id; renderMods(); apply(); };
+      $('mods').appendChild(b);
+    });
+  }
+  function renderEnvs() {
+    $('envs').innerHTML = '';
+    G.envs.forEach((e) => {
+      const b = document.createElement('button'); b.className = 'env env-' + e.id + (e.id === st.env ? ' on' : '');
+      b.style.backgroundImage = `url(${e.thumb})`; b.setAttribute('aria-label', e.name); b.title = e.name;
+      b.onclick = () => { if (st.env === e.id) return; st.env = e.id; renderEnvs(); apply(true, 'road'); };
+      $('envs').appendChild(b);
+    });
+  }
+  function renderGm() { renderCars(); renderColors(); renderMods(); renderEnvs(); }
+  // Opens on the car, colour, package and road the story film was showing when tapped.
+  async function openGm(b) {
+    const seq = ++openSeq, bar = $('plBar');
+    const car = carById(b.car) ? b.car : 'sierra';
+    st.car = car; st.env = b.env || 'lake'; st.mod = carById(car).mods.some((m) => m.id === b.mod) ? b.mod : 'stock';
+    st.color = Math.max(0, carById(car).colors.findIndex((c) => c.hex.toLowerCase() === (b.col || '').toLowerCase()));
+    gmWarm(car);
+    let shown = 0;
+    const prog = setInterval(() => { shown = Math.max(shown, Math.min(96, (progress[st.car] || 0) * 96)); bar.style.width = shown + '%'; $('plPct').textContent = `Loading, ${Math.round(shown)}% complete`; }, 80);
+    renderGm(); $('plGm').hidden = false; $('plGm').classList.add('behind');
+    try {
+      ensureCfg(); await fetchAtlas(st.car); await apply(false);
+      await new Promise((r, no) => { const v = cfg.preload(blobs[st.car]); if (v.readyState >= 3) r(); else { v.addEventListener('canplay', r, { once: true }); v.addEventListener('error', () => no(new Error('clip did not decode')), { once: true }); } });
+    } catch (e) { clearInterval(prog); return fail(e); }
+    clearInterval(prog);
+    if (seq !== openSeq || !plOpen) return;   // closed while loading
+    bar.style.width = '100%'; $('plPct').textContent = 'Loading, 100% complete';
+    setTimeout(() => { if (seq !== openSeq) return; $('plLoad').hidden = true; $('plGm').classList.remove('behind'); cfg.play(); }, 200);
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (plOpen) closePlayable(); else if (!$('story').hidden) closeStory(); else if (!$('chat').hidden) closeChat(); else closePost(); } });
 
   /* ---------- Explore Flicks: floating, draggable ---------- */
   (function () {
@@ -315,6 +578,7 @@
       const w = btn.offsetWidth || 150;
       if (!$('story').hidden) return set(clamp(12, r.height - 16 - 40 - 12 - 34));
       if (tab === 'reels') return set(clamp((r.width - w) / 2, 8));
+      if (tab !== 'home') return set(clamp(r.width - w - 12, r.height - 50 - 34 - 14));   // Search, Messages, Profile: bottom right
       const wm = document.querySelector('.wordmark').getBoundingClientRect();   // home: in the header row, next to the wordmark
       set(clamp(wm.right - r.left + 12, 8));
     }
@@ -335,7 +599,7 @@
   })();
   function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1900); }
   function go(place) {
-    closePlayable(true); closeStory(true);
+    closePlayable(true); closeStory(true); closeChat(true); closePost(true);
     if (place === 'stories') { setTab('home'); openStory(AD_STORY); return; }
     if (place === 'feed') { setTab('home'); const el = document.querySelector('[data-place="feed"]'); $('home').scrollTo({ top: el.offsetTop - 50, behavior: 'smooth' }); flash(el); return; }
     if (place === 'reels') { setTab('reels'); const el = document.querySelector('[data-place="reels"]'); $('reelsList').scrollTo({ top: el.offsetTop }); flash(el); }
