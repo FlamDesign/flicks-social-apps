@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lenovo · Same Night · Branched Flick 1080×1080</title>
+<meta name="claude:search" content="A square interactive video ad demo for Lenovo. A brother and sister on a sofa at night; the viewer taps Her deadline or His final, then switches the story with round thumbnails, and every path ends on a fist bump and a Buy Now end card. A choose-your-path branched video ad.">
+<style>
+  html,body{margin:0;height:100%;background:#0b0a10;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  body{display:flex;align-items:center;justify-content:center}
+  /* the ad is designed in 1080 units; --u = 1/1080 of its width */
+  #ad{--s:min(96vw,96vh,640px);--u:calc(var(--s)/1080);position:relative;width:var(--s);height:var(--s);overflow:hidden;background:#000;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:calc(10*var(--u))}
+  #ad video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .12s linear}
+  #ad video.on{opacity:1}
+  .layer{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .25s}
+  .layer.on{opacity:1;pointer-events:auto}
+  .layer:not(.on), .layer:not(.on) *{pointer-events:none !important}
+  .o{position:absolute;transition:opacity .25s;opacity:0;pointer-events:none}
+  .o.show{opacity:1}
+  .shadow{text-shadow:0 calc(2*var(--u)) calc(14*var(--u)) rgba(0,0,0,.6)}
+  /* intro */
+  #title{left:calc(44*var(--u));top:calc(190*var(--u));font-weight:800;font-size:calc(76*var(--u));line-height:1;opacity:1}
+  #title span{display:block;margin-top:calc(22*var(--u));font-weight:600;font-size:calc(36*var(--u));line-height:1.2}
+  .shade{position:absolute;left:0;right:0}
+  .pick{position:absolute;bottom:calc(56*var(--u));height:calc(104*var(--u));width:calc(440*var(--u));border-radius:999px;display:flex;align-items:center;justify-content:center;gap:calc(14*var(--u));font-weight:800;font-size:calc(36*var(--u));cursor:pointer;box-shadow:0 calc(8*var(--u)) calc(28*var(--u)) rgba(0,0,0,.35)}
+  .pick i{width:calc(14*var(--u));height:calc(14*var(--u));border-radius:50%;background:#fff;animation:pulse 1.4s ease-out infinite}
+  #pHer{left:calc(60*var(--u));background:linear-gradient(135deg,#ff2d8a,#c21ee0)}
+  #pHis{left:calc(580*var(--u));background:linear-gradient(135deg,#2f6bff,#5b2cff)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 calc(18*var(--u)) rgba(255,255,255,0)}}
+  /* chrome */
+  .intel{left:calc(20*var(--u));top:calc(20*var(--u));width:calc(320*var(--u))}
+  .tab{right:0;top:calc(130*var(--u));width:calc(56*var(--u))}
+  #legionBig{left:calc(40*var(--u));top:calc(430*var(--u));width:calc(342*var(--u))}
+  #legionS{left:calc(40*var(--u));top:calc(36*var(--u));width:calc(211*var(--u))}
+  #time{left:50%;top:calc(40*var(--u));transform:translateX(-50%);padding:calc(10*var(--u)) calc(22*var(--u));border-radius:999px;background:rgba(0,0,0,.5);font-weight:600;font-size:calc(24*var(--u))}
+  #legal{left:calc(370*var(--u));width:calc(340*var(--u));bottom:calc(40*var(--u));font-size:calc(15*var(--u));line-height:1.3;color:rgba(255,255,255,.88)}
+  #puresight{left:calc(40*var(--u));right:calc(40*var(--u));top:calc(700*var(--u));text-align:center}
+  #puresight b{display:block;font-size:calc(32*var(--u));letter-spacing:.06em}
+  #puresight span{display:block;font-weight:300;font-size:calc(46*var(--u));margin-top:calc(8*var(--u))}
+  #puresight em{font-style:normal;color:#80e6ff}
+  #aiengine{left:0;right:0;top:calc(670*var(--u));padding:calc(20*var(--u)) calc(40*var(--u));text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.5) 25%,rgba(0,0,0,.5) 75%,transparent)}
+  #aiengine b{display:block;font-size:calc(32*var(--u));letter-spacing:.06em}
+  #aiengine span{display:block;font-weight:300;font-size:calc(50*var(--u));margin-top:calc(8*var(--u))}
+  #aiengine em{font-style:normal;color:#80e6ff}
+  #aiengine small{display:block;font-size:calc(18*var(--u));opacity:.8;margin-top:calc(10*var(--u))}
+  #puresight small{display:block;font-size:calc(18*var(--u));opacity:.8;margin-top:calc(10*var(--u))}
+  #bshade{left:0;right:0;bottom:0;height:26%;background:linear-gradient(transparent,rgba(0,0,0,.5))}
+  #back{position:absolute;right:calc(86*var(--u));top:calc(36*var(--u));width:calc(64*var(--u));height:calc(64*var(--u));border-radius:50%;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:calc(30*var(--u));cursor:pointer;opacity:1;pointer-events:auto;z-index:6}
+  #sound{left:calc(24*var(--u));bottom:calc(24*var(--u));width:calc(64*var(--u));height:calc(64*var(--u));border-radius:50%;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:7;position:absolute}
+  #sound svg{width:58%;height:58%}
+  #cta{left:calc(104*var(--u));bottom:calc(40*var(--u));padding:calc(20*var(--u)) calc(34*var(--u));border-radius:calc(6*var(--u));background:#e2251b;color:#fff;font-weight:800;font-size:calc(28*var(--u));letter-spacing:.03em;text-decoration:none;z-index:5}
+  #cta.show{pointer-events:auto}
+  #endTap{position:absolute;inset:0;display:none;z-index:4}
+  #thumbs{position:absolute;right:calc(32*var(--u));bottom:calc(28*var(--u));display:flex;gap:calc(20*var(--u));z-index:6;align-items:flex-start}
+  .pb{display:flex;flex-direction:column;align-items:center;gap:calc(10*var(--u));cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pb span{font-weight:700;font-size:calc(22*var(--u));line-height:1;color:#fff;background:rgba(0,0,0,.62);padding:calc(8*var(--u)) calc(14*var(--u));border-radius:999px;white-space:nowrap;opacity:.85;transition:opacity .15s,background .15s}
+  .pb.act span{opacity:1;background:#fff;color:#111}
+  .th{width:calc(140*var(--u));height:calc(140*var(--u));border-radius:50%;background-size:cover;background-position:center;border:calc(3*var(--u)) solid rgba(255,255,255,.8);box-sizing:border-box;cursor:pointer;opacity:.8;transition:transform .15s,opacity .15s,border-width .15s}
+  .pb.act .th{opacity:1;border-width:calc(6*var(--u));border-color:#fff;transform:scale(1.06)}
+  .pb.ring .th{animation:ring 1.2s ease-out 3}
+  @keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}100%{box-shadow:0 0 0 calc(16*var(--u)) rgba(255,255,255,0)}}
+  #label{right:calc(40*var(--u));bottom:calc(196*var(--u));padding:calc(8*var(--u)) calc(18*var(--u));border-radius:999px;background:rgba(0,0,0,.6);font-weight:600;font-size:calc(24*var(--u));z-index:6}
+  #ad.endcard #thumbs{right:calc(110*var(--u))}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="ad">
+  <div id="intro" class="layer on">
+    <div class="shade" style="top:0;height:40%;background:linear-gradient(rgba(0,0,0,.55),transparent)"></div>
+    <img class="o show intel" src="assets/intel.png" alt="Intel Core Ultra">
+    <div id="title" class="o shadow">Two Lenovos.<br>Zero sleep.<span>One's shipping work. One's going live.<br>Who are you?</span></div>
+    <div class="pick" id="pHer" data-go="her"><i></i>Her deadline</div>
+    <div class="pick" id="pHis" data-go="his"><i></i>His game night</div>
+    <img class="o show tab" style="top:calc(640*var(--u))" src="assets/lenovo.png" alt="Lenovo">
+  </div>
+  <div id="branch" class="layer">
+    <a id="endTap" target="_blank" rel="noopener" aria-label="Buy now"></a>
+    <div id="bshade" class="o"></div>
+    <img id="bIntel" class="o intel" src="assets/intel.png" alt="Intel Core Ultra">
+    <img id="bTab" class="o tab" src="assets/lenovo.png" alt="Lenovo">
+    <img id="legionBig" class="o" src="assets/legion.png" alt="Lenovo LEGION">
+    <img id="legionS" class="o" src="assets/legion_s.png" alt="Lenovo LEGION">
+    <div id="time" class="o"></div>
+    <div id="puresight" class="o shadow"><b>LENOVO PURESIGHT OLED DISPLAYS</b><span><em>Lightning Fast.</em> Color Rich. Total Immersion.</span><small>Gameplay dramatized for illustrative purposes only.</small></div>
+    <div id="aiengine" class="o shadow"><b>LENOVO AI ENGINE+</b><span><em>Boost FPS.</em> Stream smoothly.</span><small>Gameplay dramatized for illustrative purposes only.</small></div>
+    <div id="legal" class="o shadow"></div>
+    <a id="cta" class="o" target="_blank" rel="noopener">BUY NOW</a>
+    <div id="back" title="Back">&#8630;</div>
+    <div id="label" class="o"></div>
+    <div id="thumbs"></div>
+  </div>
+  <div id="sound" title="Sound"></div>
+</div>
+<script>
+{
+  const L = {
+    focus: "Images simulated. Actual UI/UX may differ.",
+    launch: "To use the Smart Share: Tap-to-Launch features, the Smart Connect app must be running and not minimized. Images simulated. Actual UI/UX may differ."
+  };
+  // Branch map. Times in seconds on each variant's own clock (variants in a branch are frame-matched).
+  // ov: overlays shown in [t0,t1]. end: when the client end card takes over (its own Buy Now, badge and tab).
+  const MAP = {
+    intro: { clip: 'assets/intro.mp4', poster: 'assets/poster_intro.jpg', bed: 'assets/bgm_intro.mp3' },
+    her: { bed: 'assets/bgm_her.mp3', cta: 'https://www.lenovo.com/in/en/yoga/', end: 7.9,
+      common: [['time', 0, 1.44, '11:42 PM'], ['time', 4.08, 7.6, '12:01 AM'], ['bIntel', 0, 7.7], ['bTab', 0, 7.7], ['bshade', 0, 7.7], ['cta', 0, 7.7]],
+      variants: [
+        { id: 'focus', label: 'Focus work', clip: 'assets/her_focus.mp4', thumb: 'assets/th_focus.jpg', ov: [['legal', 0, 1.44, L.focus]] },
+        { id: 'share', label: 'Design work', clip: 'assets/her_share.mp4', thumb: 'assets/th_share.jpg', ov: [['legal', 0, 1.44, L.focus], ['legal', 1.44, 4.08, L.launch]] } ] },
+    his: { bed: 'assets/bgm_his.mp3', cta: 'https://www.lenovo.com/in/en/legion/', end: 10.87,
+      common: [['time', 0, 1.32, '11:45 PM'], ['time', 7.04, 10.52, '12:01 AM'], ['legionBig', 0, 1.32], ['legionS', 1.32, 7.04], ['bTab', 0, 10.67], ['bshade', 0, 10.67], ['cta', 0, 10.67], ['bIntel', 7.04, 10.67]],
+      variants: [
+        { id: 'immerse', label: 'Play solo', clip: 'assets/his_immerse.mp4', thumb: 'assets/th_immerse.jpg', ov: [['puresight', 1.32, 2.32]] },
+        { id: 'stream', label: 'Stream live', clip: 'assets/his_stream.mp4', thumb: 'assets/th_stream.jpg', ov: [['aiengine', 1.4, 3.4]] } ] }
+  };
+  const $ = s => document.querySelector(s);
+  const ad = $('#ad'), intro = $('#intro'), branch = $('#branch'), thumbs = $('#thumbs'), label = $('#label');
+  const cta = $('#cta'), endTap = $('#endTap'), legal = $('#legal'), time = $('#time'), sound = $('#sound');
+  const ovIds = ['bshade', 'bIntel', 'bTab', 'legionBig', 'legionS', 'time', 'puresight', 'aiengine', 'legal', 'cta'];
+  const cache = {}; let cur = null, curKey = null, active = 0, vids = [], raf = 0, soundOn = false, bed = null, beds = {};
+
+  function vid(src, loop, poster) {
+    if (cache[src]) return cache[src];
+    const v = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = loop; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    if (poster) v.poster = poster;
+    v.src = src; ad.insertBefore(v, intro); cache[src] = v; return v;
+  }
+  const play = m => { const p = m.play(); if (p && p.catch) p.catch(() => {}); };
+  function getBed(src) { if (!beds[src]) { const a = new Audio(src); a.loop = true; a.preload = 'auto'; a.volume = 0.55; beds[src] = a; } return beds[src]; }
+  function setBed(src, restart) {
+    if (bed && bed !== beds[src]) bed.pause();
+    bed = getBed(src); if (restart) { try { bed.currentTime = 0; } catch (e) {} }
+    if (soundOn) play(bed);
+  }
+  const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg>';
+  function setSound(on) {
+    soundOn = on; sound.innerHTML = on ? ICON_ON : ICON_OFF;
+    if (bed) { if (on) play(bed); else bed.pause(); }
+    vids.forEach((v, k) => { v.muted = !(on && k === active); });
+  }
+  setSound(false);
+  sound.addEventListener('click', e => { e.stopPropagation(); setSound(!soundOn); if (soundOn && !cur) setBed(MAP.intro.bed, false); });
+
+  const iv = vid(MAP.intro.clip, true, MAP.intro.poster); iv.classList.add('on'); play(iv);
+  bed = getBed(MAP.intro.bed);
+
+  function open(key) {
+    const b = MAP[key]; cur = b; curKey = key; active = 0;
+    endTap.style.display = 'none'; ad.classList.remove('endcard'); lastT = 0;
+    if (!soundOn) setSound(true);              // the tap is a user gesture: sound can start now
+    vids = b.variants.map(x => vid(x.clip, true));
+    vids.forEach(v => { v.currentTime = 0; });
+    let started = false;
+    const go = () => {
+      if (started) return; started = true;
+      vids.forEach(v => play(v));
+      vids.forEach((v, k) => { v.muted = !(soundOn && k === active); });
+      vids[0].classList.add('on'); iv.classList.remove('on'); iv.pause();
+      intro.classList.remove('on'); branch.classList.add('on');
+      setBed(b.bed, true); tick();
+    };
+    if (vids[0].readyState >= 3) go(); else { vids[0].addEventListener('canplay', go, { once: true }); setTimeout(go, 1500); }
+    cta.href = b.cta; endTap.href = b.cta;
+    thumbs.innerHTML = '';
+    b.variants.forEach((x, i) => {
+      const t = document.createElement('div'); t.className = 'pb' + (i === 0 ? ' act ring' : '');
+      t.setAttribute('role', 'button'); t.setAttribute('aria-label', x.label);
+      const c = document.createElement('div'); c.className = 'th'; c.style.backgroundImage = 'url(' + x.thumb + ')';
+      const sp = document.createElement('span'); sp.textContent = x.label;
+      t.append(c, sp);
+      t.addEventListener('click', e => { e.stopPropagation(); pick(i); });
+      thumbs.appendChild(t);
+    });
+    label.textContent = b.variants[0].label;
+  }
+  function pick(i) {
+    if (i === active) return;
+    const from = vids[active], to = vids[i];
+    if (Math.abs(to.currentTime - from.currentTime) > 0.06) to.currentTime = from.currentTime;
+    play(to); to.classList.add('on'); from.classList.remove('on');
+    to.muted = !soundOn; from.muted = true;
+    [...thumbs.children].forEach((t, k) => { t.classList.toggle('act', k === i); t.classList.remove('ring'); });
+    active = i; label.textContent = cur.variants[i].label;
+  }
+  let lastT = 0;
+  function tick() {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function loop() {
+      if (!cur) return;
+      const m = vids[active], t = m.currentTime;
+      vids.forEach((v, k) => { if (k !== active && !v.seeking && Math.abs(v.currentTime - t) > 0.15 && Math.abs(v.currentTime - t) < 8) v.currentTime = t; });
+      if (t + 0.5 < lastT && bed) { try { bed.currentTime = 0; } catch (e) {} } // the variant looped: restart the bed with it
+      lastT = t;
+      const show = {}; let legalText = '', timeText = '';
+      for (const o of cur.common.concat(cur.variants[active].ov)) {
+        if (t >= o[1] && t < o[2]) { show[o[0]] = true; if (o[0] === 'legal') legalText = o[3]; if (o[0] === 'time') timeText = o[3]; }
+      }
+      if (legalText && legal.textContent !== legalText) legal.textContent = legalText;
+      if (timeText && time.textContent !== timeText) time.textContent = timeText;
+      ovIds.forEach(id => document.getElementById(id).classList.toggle('show', !!show[id]));
+      const isEnd = t >= cur.end;
+      ad.classList.toggle('endcard', isEnd);
+      label.classList.remove('show');
+      endTap.style.display = isEnd ? 'block' : 'none';
+      raf = requestAnimationFrame(loop);
+    });
+  }
+  function back() {
+    cur = null; cancelAnimationFrame(raf); ad.classList.remove('endcard');
+    ovIds.forEach(id => document.getElementById(id).classList.remove('show')); endTap.style.display = 'none'; lastT = 0;
+    vids.forEach(v => { v.pause(); v.muted = true; v.classList.remove('on'); });
+    iv.currentTime = 0; play(iv); iv.classList.add('on');
+    branch.classList.remove('on'); intro.classList.add('on');
+    setBed(MAP.intro.bed, true);
+  }
+  $('#back').addEventListener('click', e => { e.stopPropagation(); back(); });
+  document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => open(el.dataset.go)));
+  document.addEventListener('touchstart', () => { if (!cur && iv.paused) play(iv); }, { once: true, passive: true });
+}
+</script>
+</body>
+</html>
