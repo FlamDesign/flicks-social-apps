@@ -21,6 +21,8 @@ Phone mock-ups showing Flam's Flicks (interactive video ads) inside social apps.
 
 - `visual-agent-stage/` is a Visual Agent demo stage: Flam's conversational video agent embedded in a dark atmospheric page — a WebGL fog shader, drifting glowing glyphs (original invented shapes, not any real script), and a layered veil that keeps the face in shadow while leaving the embed's own controls clear. Plain static files, no build step. The agent itself is an ElevenLabs agent given a face by Anam; the page only embeds it, so the conversation, voice and knowledge live outside this repo. Unlisted: not linked from the landing page.
 
+- `indriya-maa-ka-sona/` is a Branched Flick demo for Indriya (Aditya Birla Jewellery, India, 9:16): "Maa ka sona". A daughter finds her naani's old gold; it is weighed and exchanged at an Indriya counter (0% deduction exchange). Diamond, Polki or Everyday opens that story line, then For me or For Maa plays an ending with the real piece, closing on its end card with Exchange your gold and Find a store. Plain static files; autoplays muted, music and dialogue start on the first tap; holds loop quietly (clip sound plays once); branch clips load only when tapped. Unlisted: not linked from the landing page. Original characters.
+
 Those folders hold the built sites that GitHub Pages serves. `source/<app>/` holds the project each one is built from: run `npm install` and `npm run build` there, then copy its `dist/` over the matching top-level folder.
 
 The app code under `source/<app>/src/components`, `src/data` and `public` is taken unchanged from the Lovable projects. Only the page shell (`index.html`, `src/main.tsx`) and the build setup differ, so that the sites run as plain static files.
